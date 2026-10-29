@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Navbar from './components/Navbar';
-import Sidebar from './components/Sidebar';
 import Intro from './pages/Intro';
 import Dashboard from './pages/Dashboard';
 import CarStudio from './pages/CarStudio';
@@ -24,9 +23,7 @@ export default function App() {
   const [selectedDriverForCarStudio, setSelectedDriverForCarStudio] = useState(null);
   const [selectedCircuitLivery, setSelectedCircuitLivery] = useState(null);
 
-  // Handlers for cross-module shortcuts
   const handleDesignCarForDriver = (driver) => {
-    // Generate preset matching driver's team
     f1Audio.playGearShift();
     setSelectedDriverForCarStudio({
       id: driver.teamId,
@@ -46,6 +43,7 @@ export default function App() {
       paintFinish: 'matte'
     });
     setActivePage('carstudio');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleGenerateCircuitLivery = (circuitLivery) => {
@@ -56,6 +54,7 @@ export default function App() {
       customName: circuitLivery.name.toUpperCase().slice(0, 12)
     });
     setActivePage('carstudio');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleReplayIntro = () => {
@@ -63,75 +62,88 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#08090b] text-gray-100 flex flex-col font-sans antialiased overflow-x-hidden">
+    <div className="min-h-screen bg-[#08090b] text-gray-100 flex flex-col font-sans antialiased selection:bg-red-600 selection:text-white">
       {/* Opening 3D Cinematic Experience */}
       {showIntro ? (
         <Intro onComplete={() => setShowIntro(false)} />
       ) : (
         <div className="flex-1 flex flex-col min-h-screen animate-fadeIn">
-          {/* Top Navbar */}
+          {/* Top Clean Modern Navbar */}
           <Navbar activePage={activePage} setActivePage={setActivePage} />
 
-          {/* Main Layout: Desktop Sidebar + Content Area */}
-          <div className="flex-1 flex overflow-hidden">
-            <Sidebar activePage={activePage} setActivePage={setActivePage} />
+          {/* Full-width Natural Page View */}
+          <main className="flex-1 pb-16">
+            {activePage === 'dashboard' && (
+              <Dashboard 
+                setActivePage={setActivePage}
+                setSelectedDriver={handleDesignCarForDriver}
+                setSelectedCircuit={() => setActivePage('trackmind')}
+              />
+            )}
 
-            {/* Page View Container */}
-            <main className="flex-1 overflow-y-auto pb-20 md:pb-6">
-              {activePage === 'dashboard' && (
-                <Dashboard 
-                  setActivePage={setActivePage}
-                  setSelectedDriver={(d) => {
-                    handleDesignCarForDriver(d);
-                  }}
-                  setSelectedCircuit={() => setActivePage('trackmind')}
-                />
-              )}
+            {activePage === 'carstudio' && (
+              <CarStudio 
+                initialPreset={selectedDriverForCarStudio || selectedCircuitLivery} 
+              />
+            )}
 
-              {activePage === 'carstudio' && (
-                <CarStudio 
-                  initialPreset={selectedDriverForCarStudio || selectedCircuitLivery} 
-                />
-              )}
+            {activePage === 'drivers' && (
+              <Drivers 
+                onSelectDriverForCarStudio={handleDesignCarForDriver}
+              />
+            )}
 
-              {activePage === 'drivers' && (
-                <Drivers 
-                  onSelectDriverForCarStudio={handleDesignCarForDriver}
-                />
-              )}
+            {activePage === 'helmetdesigner' && (
+              <HelmetDesigner />
+            )}
 
-              {activePage === 'helmetdesigner' && (
-                <HelmetDesigner />
-              )}
+            {activePage === 'trackmind' && (
+              <TrackMind 
+                onGenerateLivery={handleGenerateCircuitLivery} 
+              />
+            )}
 
-              {activePage === 'trackmind' && (
-                <TrackMind 
-                  onGenerateLivery={handleGenerateCircuitLivery} 
-                />
-              )}
+            {activePage === 'challenges' && (
+              <Challenges />
+            )}
 
-              {activePage === 'challenges' && (
-                <Challenges />
-              )}
+            {activePage === 'garage' && (
+              <MyGarage 
+                setActivePage={setActivePage}
+                onEditCar={(car) => {
+                  setSelectedDriverForCarStudio(car);
+                  setActivePage('carstudio');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onEditHelmet={() => {
+                  setActivePage('helmetdesigner');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
 
-              {activePage === 'garage' && (
-                <MyGarage 
-                  setActivePage={setActivePage}
-                  onEditCar={(car) => {
-                    setSelectedDriverForCarStudio(car);
-                    setActivePage('carstudio');
-                  }}
-                  onEditHelmet={() => {
-                    setActivePage('helmetdesigner');
-                  }}
-                />
-              )}
+            {activePage === 'settings' && (
+              <Settings onReplayIntro={handleReplayIntro} />
+            )}
+          </main>
 
-              {activePage === 'settings' && (
-                <Settings onReplayIntro={handleReplayIntro} />
-              )}
-            </main>
-          </div>
+          {/* Clean Modern Web Footer */}
+          <footer className="border-t border-white/10 bg-black/40 py-8 px-4 text-center text-xs text-gray-500">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center space-x-2">
+                <span className="font-racing font-bold text-white tracking-wider">APEXLAB</span>
+                <span>•</span>
+                <span>The Interactive F1 Fan Experience (2026 Edition)</span>
+              </div>
+              <div className="flex items-center space-x-6 text-gray-400">
+                <button onClick={() => setActivePage('carstudio')} className="hover:text-white transition-colors">Car Studio</button>
+                <button onClick={() => setActivePage('drivers')} className="hover:text-white transition-colors">Drivers</button>
+                <button onClick={() => setActivePage('trackmind')} className="hover:text-white transition-colors">Circuits</button>
+                <button onClick={() => setActivePage('challenges')} className="hover:text-white transition-colors">Predictions</button>
+                <button onClick={() => setActivePage('settings')} className="hover:text-white transition-colors">Settings</button>
+              </div>
+            </div>
+          </footer>
         </div>
       )}
     </div>
