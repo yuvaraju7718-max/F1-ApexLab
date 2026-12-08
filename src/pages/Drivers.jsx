@@ -1,116 +1,104 @@
 import React, { useState } from 'react';
-import { 
-  Users, 
-  Search, 
-  Filter, 
-  ArrowLeftRight, 
-  Trophy, 
-  Flag, 
-  Heart, 
-  ChevronRight,
-  Palette,
-  X
+import {
+  Users,
+  Search,
+  Filter,
+  ArrowLeftRight,
+  Trophy,
+  Palette
 } from 'lucide-react';
 import { DRIVERS, getDriverById } from '../data/drivers';
-import { TEAMS, getTeamById } from '../data/teams';
+import { TEAMS } from '../data/teams';
 import DriverCard from '../components/DriverCard';
 import Modal from '../components/Modal';
 import { storageService } from '../services/storageService';
 import { f1Audio } from '../utils/audio';
+import { PageHeader } from '../components/ui/PageHeader';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { Select } from '../components/ui/FormControls';
 
 export default function Drivers({ onSelectDriverForCarStudio, initialDriver = null }) {
   const [drivers] = useState(DRIVERS);
   const [favouriteDrivers, setFavouriteDrivers] = useState(storageService.get('favouriteDrivers', []));
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTeamFilter, setSelectedTeamFilter] = useState('all');
-  const [activeTab, setActiveTab] = useState('grid'); // 'grid' | 'faceoff'
+  const [activeTab, setActiveTab] = useState('grid');
 
-  // Profile Modal State
   const [profileModalDriver, setProfileModalDriver] = useState(initialDriver);
-
-  // Faceoff State
-  const [faceoffDriver1, setFaceoffDriver1] = useState(DRIVERS[0]); // Norris
-  const [faceoffDriver2, setFaceoffDriver2] = useState(DRIVERS[6]); // Verstappen
+  const [faceoffDriver1, setFaceoffDriver1] = useState(DRIVERS[0]);
+  const [faceoffDriver2, setFaceoffDriver2] = useState(DRIVERS[6]);
 
   const toggleFavorite = (driverId) => {
     const updated = storageService.toggleFavouriteDriver(driverId);
     setFavouriteDrivers(updated);
   };
 
-  const filteredDrivers = drivers.filter(d => {
-    const matchesSearch = d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          d.team.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          String(d.number).includes(searchQuery);
+  const filteredDrivers = drivers.filter((d) => {
+    const matchesSearch =
+      d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      d.team.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      String(d.number).includes(searchQuery);
     const matchesTeam = selectedTeamFilter === 'all' || d.teamId === selectedTeamFilter;
     return matchesSearch && matchesTeam;
   });
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
-      {/* Header & Sub-Navigation */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2 text-xs font-telemetry text-red-500 mb-1">
-            <Users className="w-4 h-4" />
-            <span>2026 FORMULA 1 DRIVERS ROSTER</span>
+    <div className="apx-page apx-fade-in">
+      <PageHeader
+        kicker="2026 Formula 1 Drivers Roster"
+        icon={Users}
+        title="DRIVERZONE"
+        subtitle="Official 22-driver grid across 11 teams, telemetry profiles, and head-to-head faceoff analysis."
+        actions={
+          <div className="apx-segmented">
+            <button
+              type="button"
+              onClick={() => {
+                f1Audio.playClick();
+                setActiveTab('grid');
+              }}
+              className={`apx-tab ${activeTab === 'grid' ? 'apx-tab--active' : ''}`.trim()}
+            >
+              All 22 Drivers
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                f1Audio.playClick();
+                setActiveTab('faceoff');
+              }}
+              className={`apx-tab ${activeTab === 'faceoff' ? 'apx-tab--active' : ''}`.trim()}
+            >
+              <ArrowLeftRight size={14} />
+              <span>Driver Faceoff</span>
+            </button>
           </div>
-          <h1 className="text-2xl md:text-3xl font-racing font-black text-white tracking-wide">
-            DRIVERZONE
-          </h1>
-          <p className="text-xs text-gray-400">
-            Official 22-driver grid across 11 teams, telemetry profiles, and head-to-head faceoff analysis.
-          </p>
-        </div>
-
-        {/* Tab Toggle: Grid vs Faceoff */}
-        <div className="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 self-start md:self-auto">
-          <button
-            onClick={() => { f1Audio.playClick(); setActiveTab('grid'); }}
-            className={`px-4 py-2 rounded-lg text-xs font-racing font-bold tracking-wider transition-colors ${
-              activeTab === 'grid' 
-                ? 'bg-red-600 text-white shadow-md shadow-red-950/40' 
-                : 'text-gray-400 hover:text-white'
-            }`}
-          >
-            ALL 22 DRIVERS
-          </button>
-          <button
-            onClick={() => { f1Audio.playClick(); setActiveTab('faceoff'); }}
-            className={`px-4 py-2 rounded-lg text-xs font-racing font-bold tracking-wider transition-colors flex items-center space-x-1.5 ${
-              activeTab === 'faceoff' 
-                ? 'bg-red-600 text-white shadow-md shadow-red-950/40' 
-                : 'text-gray-400 hover:text-white'
-            }`}
-          >
-            <ArrowLeftRight className="w-3.5 h-3.5" />
-            <span>DRIVER FACEOFF</span>
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {activeTab === 'grid' ? (
         <>
-          {/* Filters Bar */}
-          <div className="glass-panel p-4 rounded-2xl border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-            {/* Search Input */}
-            <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Card padding="sm" className="apx-between" style={{ flexWrap: 'wrap' }}>
+            <div className="apx-search-wrap">
+              <Search size={16} className="apx-search-icon" />
               <input
                 type="text"
                 placeholder="Search by driver name, number, team..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-black/40 border border-white/10 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-red-500/50"
+                className="apx-input apx-input--search"
+                aria-label="Search drivers"
               />
             </div>
 
-            {/* Team Dropdown Filter */}
-            <div className="flex items-center space-x-2 w-full sm:w-auto">
-              <Filter className="w-4 h-4 text-gray-400" />
+            <div className="apx-row" style={{ minWidth: 200 }}>
+              <Filter size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
               <select
                 value={selectedTeamFilter}
                 onChange={(e) => setSelectedTeamFilter(e.target.value)}
-                className="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-red-500/50"
+                className="apx-select"
+                aria-label="Filter by team"
               >
                 <option value="all">All 11 Teams</option>
                 {TEAMS.map((t) => (
@@ -120,10 +108,9 @@ export default function Drivers({ onSelectDriverForCarStudio, initialDriver = nu
                 ))}
               </select>
             </div>
-          </div>
+          </Card>
 
-          {/* Drivers Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="apx-grid apx-grid--4">
             {filteredDrivers.map((driver) => (
               <DriverCard
                 key={driver.id}
@@ -141,190 +128,158 @@ export default function Drivers({ onSelectDriverForCarStudio, initialDriver = nu
           </div>
         </>
       ) : (
-        /* Driver Faceoff Mode */
-        <div className="space-y-6">
-          <div className="glass-panel p-6 rounded-3xl border border-white/10 space-y-6">
-            <div className="text-center max-w-xl mx-auto space-y-1">
-              <h2 className="text-xl font-racing font-black text-white tracking-wide">
-                HEAD-TO-HEAD COMPARISON
-              </h2>
-              <p className="text-xs text-gray-400">
-                Direct side-by-side statistical telemetry comparison using verified historical and season results.
-              </p>
-            </div>
-
-            {/* Drivers Selectors */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-              {/* Driver 1 Selector */}
-              <div className="space-y-3 p-4 rounded-2xl bg-black/30 border border-white/5">
-                <label className="text-xs font-telemetry text-gray-400 block">SELECT DRIVER 1</label>
-                <select
-                  value={faceoffDriver1.id}
-                  onChange={(e) => setFaceoffDriver1(getDriverById(e.target.value))}
-                  className="w-full bg-black/60 border border-white/10 rounded-xl p-3 text-sm font-racing font-bold text-white"
-                >
-                  {DRIVERS.map(d => (
-                    <option key={d.id} value={d.id}>{d.name} (#{d.number} - {d.team})</option>
-                  ))}
-                </select>
-
-                <div className="flex items-center space-x-3 pt-2">
-                  <div 
-                    className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
-                    style={{ background: faceoffDriver1.avatarGradient }}
-                  >
-                    🏎️
-                  </div>
-                  <div>
-                    <div className="font-racing font-bold text-white">{faceoffDriver1.name}</div>
-                    <div className="text-xs text-gray-400">{faceoffDriver1.team} • #{faceoffDriver1.number}</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Driver 2 Selector */}
-              <div className="space-y-3 p-4 rounded-2xl bg-black/30 border border-white/5">
-                <label className="text-xs font-telemetry text-gray-400 block">SELECT DRIVER 2</label>
-                <select
-                  value={faceoffDriver2.id}
-                  onChange={(e) => setFaceoffDriver2(getDriverById(e.target.value))}
-                  className="w-full bg-black/60 border border-white/10 rounded-xl p-3 text-sm font-racing font-bold text-white"
-                >
-                  {DRIVERS.map(d => (
-                    <option key={d.id} value={d.id}>{d.name} (#{d.number} - {d.team})</option>
-                  ))}
-                </select>
-
-                <div className="flex items-center space-x-3 pt-2">
-                  <div 
-                    className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
-                    style={{ background: faceoffDriver2.avatarGradient }}
-                  >
-                    🏎️
-                  </div>
-                  <div>
-                    <div className="font-racing font-bold text-white">{faceoffDriver2.name}</div>
-                    <div className="text-xs text-gray-400">{faceoffDriver2.team} • #{faceoffDriver2.number}</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Comparison Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-center text-xs">
-                <thead>
-                  <tr className="border-b border-white/10 text-gray-500 font-telemetry">
-                    <th className="py-3 px-4 font-racing text-white text-sm">{faceoffDriver1.name}</th>
-                    <th className="py-3 px-4 uppercase">METRIC</th>
-                    <th className="py-3 px-4 font-racing text-white text-sm">{faceoffDriver2.name}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5">
-                  {[
-                    { label: 'World Championships', v1: faceoffDriver1.worldChampionships, v2: faceoffDriver2.worldChampionships },
-                    { label: 'Grand Prix Wins', v1: faceoffDriver1.raceWins, v2: faceoffDriver2.raceWins },
-                    { label: 'Podium Finishes', v1: faceoffDriver1.podiums, v2: faceoffDriver2.podiums },
-                    { label: 'Pole Positions', v1: faceoffDriver1.polePositions, v2: faceoffDriver2.polePositions },
-                    { label: 'Career Points', v1: faceoffDriver1.careerPoints, v2: faceoffDriver2.careerPoints },
-                    { label: 'Grand Prix Entries', v1: faceoffDriver1.grandPrixEntries, v2: faceoffDriver2.grandPrixEntries },
-                    { label: 'Fastest Laps', v1: faceoffDriver1.fastestLaps, v2: faceoffDriver2.fastestLaps }
-                  ].map((row, idx) => {
-                    const is1Higher = row.v1 > row.v2;
-                    const is2Higher = row.v2 > row.v1;
-                    return (
-                      <tr key={idx} className="hover:bg-white/5 transition-colors">
-                        <td className={`py-3 px-4 font-racing font-bold ${is1Higher ? 'text-emerald-400 text-sm' : 'text-gray-300'}`}>
-                          {row.v1} {is1Higher && '👑'}
-                        </td>
-                        <td className="py-3 px-4 text-gray-400 font-telemetry">{row.label}</td>
-                        <td className={`py-3 px-4 font-racing font-bold ${is2Higher ? 'text-emerald-400 text-sm' : 'text-gray-300'}`}>
-                          {row.v2} {is2Higher && '👑'}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="p-3 bg-black/40 rounded-xl border border-white/5 text-[11px] text-gray-400 text-center">
-              Source: Bundled 2026 Formula 1 Historical and Grid Statistics. All figures are verified.
-            </div>
+        <Card className="apx-stack-lg">
+          <div style={{ textAlign: 'center', maxWidth: 560, margin: '0 auto' }} className="apx-stack-sm">
+            <h2 className="apx-section-title" style={{ fontSize: '1.15rem' }}>
+              Head-to-Head Comparison
+            </h2>
+            <p className="apx-subtitle" style={{ fontSize: '0.8rem' }}>
+              Direct side-by-side statistical telemetry comparison using verified historical and season results.
+            </p>
           </div>
-        </div>
+
+          <div className="apx-grid apx-grid--2">
+            {[
+              { label: 'Select Driver 1', driver: faceoffDriver1, setter: setFaceoffDriver1 },
+              { label: 'Select Driver 2', driver: faceoffDriver2, setter: setFaceoffDriver2 }
+            ].map((slot, index) => (
+              <div key={index} className="apx-inset apx-stack-md">
+                <Select
+                  label={slot.label}
+                  value={slot.driver.id}
+                  onChange={(e) => slot.setter(getDriverById(e.target.value))}
+                  className="font-racing"
+                >
+                  {DRIVERS.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name} (#{d.number} - {d.team})
+                    </option>
+                  ))}
+                </Select>
+
+                <div className="apx-row">
+                  <div
+                    className="apx-driver-avatar-sm"
+                    style={{ background: slot.driver.avatarGradient }}
+                  >
+                    🏎️
+                  </div>
+                  <div>
+                    <div className="font-racing" style={{ fontWeight: 700, color: '#fff' }}>
+                      {slot.driver.name}
+                    </div>
+                    <div className="apx-muted">
+                      {slot.driver.team} • #{slot.driver.number}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="apx-table-wrap">
+            <table className="apx-table">
+              <thead>
+                <tr>
+                  <th>{faceoffDriver1.name}</th>
+                  <th className="font-telemetry">METRIC</th>
+                  <th>{faceoffDriver2.name}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  { label: 'World Championships', v1: faceoffDriver1.worldChampionships, v2: faceoffDriver2.worldChampionships },
+                  { label: 'Grand Prix Wins', v1: faceoffDriver1.raceWins, v2: faceoffDriver2.raceWins },
+                  { label: 'Podium Finishes', v1: faceoffDriver1.podiums, v2: faceoffDriver2.podiums },
+                  { label: 'Pole Positions', v1: faceoffDriver1.polePositions, v2: faceoffDriver2.polePositions },
+                  { label: 'Career Points', v1: faceoffDriver1.careerPoints, v2: faceoffDriver2.careerPoints },
+                  { label: 'Grand Prix Entries', v1: faceoffDriver1.grandPrixEntries, v2: faceoffDriver2.grandPrixEntries },
+                  { label: 'Fastest Laps', v1: faceoffDriver1.fastestLaps, v2: faceoffDriver2.fastestLaps }
+                ].map((row, idx) => {
+                  const is1Higher = row.v1 > row.v2;
+                  const is2Higher = row.v2 > row.v1;
+                  return (
+                    <tr key={idx}>
+                      <td className={is1Higher ? 'apx-table-win' : ''}>
+                        {row.v1} {is1Higher && '👑'}
+                      </td>
+                      <td className="font-telemetry">{row.label}</td>
+                      <td className={is2Higher ? 'apx-table-win' : ''}>
+                        {row.v2} {is2Higher && '👑'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="apx-inset apx-muted" style={{ textAlign: 'center' }}>
+            Source: Bundled 2026 Formula 1 Historical and Grid Statistics. All figures are verified.
+          </div>
+        </Card>
       )}
 
-      {/* Driver Profile Modal */}
       {profileModalDriver && (
         <Modal
           isOpen={!!profileModalDriver}
           onClose={() => setProfileModalDriver(null)}
           title={`TELEMETRY PROFILE • ${profileModalDriver.name.toUpperCase()}`}
-          maxWidth="max-w-2xl"
         >
-          <div className="space-y-5">
-            {/* Profile Hero */}
-            <div className="flex items-center space-x-4 p-4 rounded-2xl bg-black/40 border border-white/10">
-              <div 
-                className="w-20 h-20 rounded-2xl flex items-center justify-center text-4xl shadow-xl"
-                style={{ background: profileModalDriver.avatarGradient }}
-              >
-                🏎️
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center space-x-2">
-                  <h3 className="text-xl font-racing font-black text-white">{profileModalDriver.name}</h3>
-                  <span className="text-sm font-mono font-bold text-red-500">#{profileModalDriver.number}</span>
-                </div>
-                <p className="text-xs text-gray-400">{profileModalDriver.team} • {profileModalDriver.nationality} {profileModalDriver.flag}</p>
-                <p className="text-xs text-gray-300 mt-2 italic leading-relaxed">
-                  "{profileModalDriver.quote}"
-                </p>
-              </div>
+          <div className="apx-inset apx-row">
+            <div
+              className="apx-driver-avatar-lg"
+              style={{ background: profileModalDriver.avatarGradient }}
+            >
+              🏎️
             </div>
-
-            {/* Career Overview */}
-            <div>
-              <h4 className="text-xs font-racing font-bold text-gray-400 uppercase tracking-wider mb-2">
-                Career Overview
-              </h4>
-              <p className="text-xs text-gray-300 leading-relaxed bg-black/20 p-3 rounded-xl border border-white/5">
-                {profileModalDriver.shortBio}
+            <div style={{ flex: 1 }}>
+              <div className="apx-row" style={{ gap: '8px' }}>
+                <h3 className="apx-card-title" style={{ fontSize: '1.25rem' }}>{profileModalDriver.name}</h3>
+                <span className="font-mono" style={{ color: 'var(--accent-red)', fontWeight: 700 }}>
+                  #{profileModalDriver.number}
+                </span>
+              </div>
+              <p className="apx-muted" style={{ marginTop: 3 }}>
+                {profileModalDriver.team} • {profileModalDriver.nationality} {profileModalDriver.flag}
               </p>
+              <p className="apx-quote" style={{ marginTop: 8 }}>"{profileModalDriver.quote}"</p>
             </div>
+          </div>
 
-            {/* Verified Career Highlights */}
-            <div>
-              <h4 className="text-xs font-racing font-bold text-gray-400 uppercase tracking-wider mb-2">
-                Verified Career Highlights
-              </h4>
-              <ul className="space-y-1.5 text-xs text-gray-300">
-                {profileModalDriver.verifiedHighlights.map((hl, i) => (
-                  <li key={i} className="flex items-start space-x-2 p-2 rounded-lg bg-black/20 border border-white/5">
-                    <Trophy className="w-3.5 h-3.5 text-yellow-500 shrink-0 mt-0.5" />
-                    <span>{hl}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div className="apx-stack-sm">
+            <h4 className="apx-kicker" style={{ color: 'var(--text-secondary)' }}>Career Overview</h4>
+            <p className="apx-inset apx-subtitle" style={{ fontSize: '0.8125rem' }}>
+              {profileModalDriver.shortBio}
+            </p>
+          </div>
 
-            {/* Modal Bottom Actions */}
-            <div className="pt-2 flex items-center justify-end space-x-3">
-              <button
-                onClick={() => {
-                  const driverToDesign = profileModalDriver;
-                  setProfileModalDriver(null);
-                  if (onSelectDriverForCarStudio) {
-                    onSelectDriverForCarStudio(driverToDesign);
-                  }
-                }}
-                className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-racing font-bold text-xs shadow-lg shadow-red-950/40 transition-colors"
-              >
-                <Palette className="w-4 h-4" />
-                <span>DESIGN CAR FOR THIS DRIVER</span>
-              </button>
-            </div>
+          <div className="apx-stack-sm">
+            <h4 className="apx-kicker" style={{ color: 'var(--text-secondary)' }}>Verified Career Highlights</h4>
+            <ul className="apx-stack-sm" style={{ listStyle: 'none' }}>
+              {profileModalDriver.verifiedHighlights.map((hl, i) => (
+                <li key={i} className="apx-inset apx-row" style={{ padding: '10px 14px', fontSize: '0.8125rem' }}>
+                  <Trophy size={15} style={{ color: 'var(--accent-amber)', flexShrink: 0 }} />
+                  <span>{hl}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 4 }}>
+            <Button
+              variant="primary"
+              onClick={() => {
+                const driverToDesign = profileModalDriver;
+                setProfileModalDriver(null);
+                if (onSelectDriverForCarStudio) {
+                  onSelectDriverForCarStudio(driverToDesign);
+                }
+              }}
+            >
+              <Palette size={15} />
+              <span>Design Car for this Driver</span>
+            </Button>
           </div>
         </Modal>
       )}

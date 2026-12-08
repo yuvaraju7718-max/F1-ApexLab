@@ -39,22 +39,7 @@ const DEFAULTS = {
       },
       createdAt: '2026-03-01T10:00:00Z',
       isFavorite: true
-    }
-  ],
-  savedHelmets: [
-    {
-      id: 'helmet_default_01',
-      name: 'Apex Speed Champion',
-      baseColor: '#0f172a',
-      accentColor: '#ef4444',
-      visorColor: '#f59e0b',
-      stripeColor: '#38bdf8',
-      driverNumber: 1,
-      initials: 'APX',
-      finish: 'gloss',
-      theme: 'redbull',
-      createdAt: '2026-03-01T10:00:00Z'
-    }
+    },
   ],
   favouriteDrivers: ['verstappen', 'norris', 'leclerc'],
   favouriteCircuits: ['silverstone', 'spa', 'monza'],
@@ -78,7 +63,7 @@ const DEFAULTS = {
       submittedAt: '2026-03-07T14:30:00Z'
     }
   },
-  unlockedAchievements: ['first_custom_car', 'first_helmet', 'first_prediction', 'first_correct_winner'],
+  unlockedAchievements: ['first_custom_car', 'first_prediction', 'first_correct_winner'],
   quizScores: {
     'sakhir': 100,
     'jeddah': 100
@@ -157,37 +142,6 @@ export const storageService = {
     return updated;
   },
 
-  // Helmets
-  getSavedHelmets() {
-    return this.get('savedHelmets', DEFAULTS.savedHelmets);
-  },
-  saveHelmet(helmetData) {
-    const helmets = this.getSavedHelmets();
-    const existingIndex = helmets.findIndex(h => h.id === helmetData.id);
-    let updated;
-    if (existingIndex >= 0) {
-      updated = [...helmets];
-      updated[existingIndex] = { ...helmetData, updatedAt: new Date().toISOString() };
-    } else {
-      updated = [
-        {
-          ...helmetData,
-          id: helmetData.id || `helmet_${Date.now()}`,
-          createdAt: new Date().toISOString()
-        },
-        ...helmets
-      ];
-    }
-    this.set('savedHelmets', updated);
-    return updated;
-  },
-  deleteHelmet(helmetId) {
-    const helmets = this.getSavedHelmets();
-    const filtered = helmets.filter(h => h.id !== helmetId);
-    this.set('savedHelmets', filtered);
-    return filtered;
-  },
-
   // Favourites
   toggleFavouriteDriver(driverId) {
     const favs = this.get('favouriteDrivers', DEFAULTS.favouriteDrivers);
@@ -219,9 +173,14 @@ export const storageService = {
 
   // Achievements
   getUnlockedAchievements() {
-    return this.get('unlockedAchievements', DEFAULTS.unlockedAchievements);
+    const list = this.get('unlockedAchievements', DEFAULTS.unlockedAchievements);
+    if (!Array.isArray(list)) return DEFAULTS.unlockedAchievements;
+    return list.filter(id => id !== 'first_helmet');
   },
   unlockAchievement(achievementId) {
+    if (achievementId === 'first_helmet') {
+      return { newlyUnlocked: false, list: this.getUnlockedAchievements() };
+    }
     const list = this.getUnlockedAchievements();
     if (!list.includes(achievementId)) {
       const updated = [...list, achievementId];
@@ -248,11 +207,30 @@ export const storageService = {
     return explored;
   },
 
+  // Safe migration for removed Helmet Lab keys without touching preserved user data
+  migrateLegacyData() {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.removeItem(STORAGE_KEY_PREFIX + 'savedHelmets');
+      const rawAchievements = localStorage.getItem(STORAGE_KEY_PREFIX + 'unlockedAchievements');
+      if (rawAchievements !== null) {
+        const parsed = JSON.parse(rawAchievements);
+        if (Array.isArray(parsed) && parsed.includes('first_helmet')) {
+          this.set('unlockedAchievements', parsed.filter(id => id !== 'first_helmet'));
+        }
+      }
+    } catch (err) {
+      console.warn('[ApexLab Storage] Legacy migration warning:', err);
+    }
+  },
+
   // Backup & Restore
   exportAllData() {
     const data = {};
     for (const key of Object.keys(DEFAULTS)) {
-      data[key] = this.get(key);
+      data[key] = key === 'unlockedAchievements'
+        ? this.getUnlockedAchievements()
+        : this.get(key);
     }
     data.exportedAt = new Date().toISOString();
     data.version = '1.0';
@@ -264,17 +242,24 @@ export const storageService = {
       if (typeof parsed !== 'object' || !parsed) throw new Error('Invalid JSON');
       for (const key of Object.keys(DEFAULTS)) {
         if (parsed[key] !== undefined) {
-          this.set(key, parsed[key]);
+          const val = key === 'unlockedAchievements' && Array.isArray(parsed[key])
+            ? parsed[key].filter(id => id !== 'first_helmet')
+            : parsed[key];
+          this.set(key, val);
         }
       }
+      this.migrateLegacyData();
       return { success: true };
     } catch (err) {
       return { success: false, error: err.message };
     }
   },
   resetToDefaults() {
+    this.migrateLegacyData();
     for (const key of Object.keys(DEFAULTS)) {
       this.set(key, DEFAULTS[key]);
     }
   }
 };
+
+storageService.migrateLegacyData();

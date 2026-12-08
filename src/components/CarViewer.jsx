@@ -1,19 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { 
-  Rotate3d, 
-  ZoomIn, 
-  ZoomOut, 
-  Camera, 
-  Maximize2, 
-  Minimize2, 
-  Eye, 
-  Sparkles, 
+import {
+  Rotate3d,
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
+  Minimize2,
+  Eye,
   Flame,
   Download
 } from 'lucide-react';
 import { createF1Car } from '../utils/f1Car3D';
 import { f1Audio } from '../utils/audio';
+import { Button, IconButton } from './ui/Button';
+import { Badge } from './ui/Card';
 
 export default function CarViewer({ carConfig, onExportPng }) {
   const containerRef = useRef(null);
@@ -43,16 +43,13 @@ export default function CarViewer({ carConfig, onExportPng }) {
     const width = containerRef.current.clientWidth;
     const height = containerRef.current.clientHeight;
 
-    // 1. Scene setup
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x08090b);
-    scene.fog = new THREE.FogExp2(0x08090b, 0.05);
+    scene.background = new THREE.Color(0x07090f);
+    scene.fog = new THREE.FogExp2(0x07090f, 0.05);
 
-    // 2. Camera setup
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(4.5, 2.2, 4.5);
 
-    // 3. Renderer
     const renderer = new THREE.WebGLRenderer({
       canvas: canvasRef.current,
       antialias: true,
@@ -64,7 +61,6 @@ export default function CarViewer({ carConfig, onExportPng }) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    // 4. Lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
     scene.add(ambientLight);
 
@@ -77,17 +73,14 @@ export default function CarViewer({ carConfig, onExportPng }) {
     mainSpot.shadow.mapSize.height = 1024;
     scene.add(mainSpot);
 
-    // Accent red rim light
-    const redRim = new THREE.DirectionalLight(0xef4444, 1.8);
+    const redRim = new THREE.DirectionalLight(0xe10600, 1.8);
     redRim.position.set(-6, 3, -4);
     scene.add(redRim);
 
-    // Accent cyan fill light
     const cyanRim = new THREE.DirectionalLight(0x00d2be, 1.4);
     cyanRim.position.set(4, 2, -5);
     scene.add(cyanRim);
 
-    // 5. Studio Floor Grid
     const floorGeom = new THREE.PlaneGeometry(30, 30);
     const floorMat = new THREE.MeshStandardMaterial({
       color: 0x0c0e14,
@@ -100,11 +93,10 @@ export default function CarViewer({ carConfig, onExportPng }) {
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const grid = new THREE.GridHelper(24, 24, 0xef4444, 0x222632);
+    const grid = new THREE.GridHelper(24, 24, 0xe10600, 0x1e2536);
     grid.position.y = 0.005;
     scene.add(grid);
 
-    // 6. Build 3D F1 Car
     const car = createF1Car(carConfig);
     scene.add(car.mesh);
 
@@ -122,20 +114,17 @@ export default function CarViewer({ carConfig, onExportPng }) {
       animId: null
     };
 
-    // Animation Loop
     const animate = () => {
       sceneState.current.animId = requestAnimationFrame(animate);
 
-      // Rotate camera based on orbit angles
       const { rotation, distance } = sceneState.current.controls;
       camera.position.x = distance * Math.sin(rotation.y) * Math.cos(rotation.x);
       camera.position.y = distance * Math.sin(rotation.x) + 0.3;
       camera.position.z = distance * Math.cos(rotation.y) * Math.cos(rotation.x);
       camera.lookAt(0, 0.45, 0);
 
-      // Wheel spinning simulation
       if (isSpinningWheels && car.wheels) {
-        car.wheels.forEach(w => {
+        car.wheels.forEach((w) => {
           w.rotation.x += 0.25;
         });
       }
@@ -145,7 +134,6 @@ export default function CarViewer({ carConfig, onExportPng }) {
 
     animate();
 
-    // Window Resize Handler
     const handleResize = () => {
       if (!containerRef.current) return;
       const w = containerRef.current.clientWidth;
@@ -163,23 +151,20 @@ export default function CarViewer({ carConfig, onExportPng }) {
     };
   }, []);
 
-  // Update car materials when carConfig changes
   useEffect(() => {
     if (sceneState.current.carInstance) {
       sceneState.current.carInstance.updateConfig(carConfig);
     }
   }, [carConfig]);
 
-  // Wireframe toggle
   useEffect(() => {
     if (sceneState.current.carInstance?.materials) {
-      Object.values(sceneState.current.carInstance.materials).forEach(mat => {
+      Object.values(sceneState.current.carInstance.materials).forEach((mat) => {
         if (mat) mat.wireframe = wireframe;
       });
     }
   }, [wireframe]);
 
-  // Mouse / Touch interaction handlers
   const handleMouseDown = (e) => {
     sceneState.current.controls.isDragging = true;
     sceneState.current.controls.prevMouse = { x: e.clientX, y: e.clientY };
@@ -210,7 +195,6 @@ export default function CarViewer({ carConfig, onExportPng }) {
     );
   };
 
-  // Camera presets
   const setCameraPreset = (preset) => {
     f1Audio.playClick();
     setCameraAngle(preset);
@@ -257,37 +241,31 @@ export default function CarViewer({ carConfig, onExportPng }) {
   };
 
   return (
-    <div 
+    <div
       ref={containerRef}
-      className={`relative w-full h-full bg-[#08090b] select-none overflow-hidden rounded-2xl border border-white/10 ${
-        isFullscreen ? 'fixed inset-0 z-50 rounded-none' : ''
-      }`}
+      className={`apx-viewer-root ${isFullscreen ? 'apx-viewer-root--fullscreen' : ''}`.trim()}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onWheel={handleWheel}
       style={{ cursor: sceneState.current.controls.isDragging ? 'grabbing' : 'grab' }}
     >
-      <canvas ref={canvasRef} className="w-full h-full block" />
+      <canvas ref={canvasRef} className="apx-viewer-canvas" />
 
-      {/* Top Left: 3D Telemetry HUD */}
-      <div className="absolute top-4 left-4 pointer-events-none space-y-1">
-        <div className="flex items-center space-x-2">
-          <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-          <span className="text-xs font-racing font-bold tracking-wider text-white">
+      <div className="apx-hud-top-left">
+        <div className="apx-row" style={{ gap: '8px' }}>
+          <span className="apx-live-dot" />
+          <span className="font-racing" style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>
             {carConfig.customName || 'APX-2026 SPEC'}
           </span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-gray-300 font-mono">
-            #{carConfig.driverNumber ?? 1}
-          </span>
+          <Badge variant="neutral">#{carConfig.driverNumber ?? 1}</Badge>
         </div>
-        <div className="text-[11px] font-telemetry text-gray-400">
+        <div className="font-telemetry apx-muted" style={{ fontSize: '0.72rem' }}>
           AERO SPEC: {carConfig.aeroConfig?.wingAngle?.toUpperCase() || 'HIGH'} DOWNFORCE | {carConfig.paintFinish?.toUpperCase() || 'GLOSS'}
         </div>
       </div>
 
-      {/* Camera Angle Presets Toolbar */}
-      <div className="absolute top-4 right-4 flex items-center space-x-1.5 bg-black/60 backdrop-blur-md p-1.5 rounded-xl border border-white/10">
+      <div className="apx-hud-top-right">
         {[
           { id: 'iso', label: '3/4 Iso' },
           { id: 'front', label: 'Front' },
@@ -295,92 +273,68 @@ export default function CarViewer({ carConfig, onExportPng }) {
           { id: 'rear', label: 'Rear' },
           { id: 'top', label: 'Top' }
         ].map((btn) => (
-          <button
+          <Button
             key={btn.id}
+            size="sm"
+            variant={cameraAngle === btn.id ? 'primary' : 'ghost'}
             onClick={() => setCameraPreset(btn.id)}
-            className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
-              cameraAngle === btn.id
-                ? 'bg-red-600 text-white font-bold'
-                : 'text-gray-400 hover:text-white hover:bg-white/10'
-            }`}
           >
             {btn.label}
-          </button>
+          </Button>
         ))}
       </div>
 
-      {/* Bottom Floating Control Bar */}
-      <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between pointer-events-none">
-        {/* Interaction hints */}
-        <div className="hidden sm:flex items-center space-x-2 text-[11px] font-telemetry text-gray-400 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10 pointer-events-auto">
-          <Rotate3d className="w-3.5 h-3.5 text-red-500" />
+      <div className="apx-hud-bottom">
+        <div className="apx-hud-chip">
+          <Rotate3d size={14} style={{ color: 'var(--accent-red)' }} />
           <span>DRAG TO ROTATE • SCROLL TO ZOOM</span>
         </div>
 
-        {/* Action Tools */}
-        <div className="flex items-center space-x-2 pointer-events-auto">
-          <button
+        <div className="apx-hud-tools">
+          <IconButton
+            active={isSpinningWheels}
             onClick={() => {
               f1Audio.playGearShift();
               setIsSpinningWheels(!isSpinningWheels);
             }}
             title="Dyno Wheel Spin Simulation"
-            className={`p-2 rounded-xl border backdrop-blur-md transition-colors ${
-              isSpinningWheels 
-                ? 'bg-red-600/20 border-red-500 text-red-400 animate-pulse' 
-                : 'bg-black/60 border-white/10 text-gray-300 hover:text-white'
-            }`}
+            aria-label="Toggle wheel spin"
           >
-            <Flame className="w-4 h-4" />
-          </button>
+            <Flame size={16} />
+          </IconButton>
 
-          <button
+          <IconButton
+            variant={wireframe ? 'cyan' : ''}
             onClick={() => setWireframe(!wireframe)}
             title="Toggle Wireframe Aerodynamics"
-            className={`p-2 rounded-xl border backdrop-blur-md transition-colors ${
-              wireframe 
-                ? 'bg-cyan-600/20 border-cyan-500 text-cyan-400' 
-                : 'bg-black/60 border-white/10 text-gray-300 hover:text-white'
-            }`}
+            aria-label="Toggle wireframe"
           >
-            <Eye className="w-4 h-4" />
-          </button>
+            <Eye size={16} />
+          </IconButton>
 
-          <button
-            onClick={() => zoom(-1)}
-            title="Zoom In"
-            className="p-2 rounded-xl bg-black/60 border border-white/10 text-gray-300 hover:text-white backdrop-blur-md"
-          >
-            <ZoomIn className="w-4 h-4" />
-          </button>
+          <IconButton onClick={() => zoom(-1)} title="Zoom In" aria-label="Zoom in">
+            <ZoomIn size={16} />
+          </IconButton>
 
-          <button
-            onClick={() => zoom(1)}
-            title="Zoom Out"
-            className="p-2 rounded-xl bg-black/60 border border-white/10 text-gray-300 hover:text-white backdrop-blur-md"
-          >
-            <ZoomOut className="w-4 h-4" />
-          </button>
+          <IconButton onClick={() => zoom(1)} title="Zoom Out" aria-label="Zoom out">
+            <ZoomOut size={16} />
+          </IconButton>
 
-          <button
-            onClick={capturePng}
-            title="Export High-Res PNG"
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-medium text-xs shadow-lg shadow-red-950/40 transition-colors pointer-events-auto"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Export PNG</span>
-          </button>
+          <Button size="sm" variant="primary" onClick={capturePng} title="Export High-Res PNG">
+            <Download size={14} />
+            <span>Export PNG</span>
+          </Button>
 
-          <button
+          <IconButton
             onClick={() => {
               f1Audio.playClick();
               setIsFullscreen(!isFullscreen);
             }}
             title="Toggle Fullscreen"
-            className="p-2 rounded-xl bg-black/60 border border-white/10 text-gray-300 hover:text-white backdrop-blur-md"
+            aria-label="Toggle fullscreen"
           >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-          </button>
+            {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          </IconButton>
         </div>
       </div>
     </div>

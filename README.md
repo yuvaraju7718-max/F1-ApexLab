@@ -30,29 +30,24 @@ ApexLab combines an interactive automotive design studio, a complete Formula 1 c
    - Driver Faceoff mode: side-by-side verified comparison (championships, race wins, podiums, pole positions, career starts).
    - "Design a car for this driver" instant bridge to Car Studio.
 
-4. **Helmet Lab (3D Custom Helmet Designer)**:
-   - 3D rotatable FIA 8860-spec racing helmet.
-   - Custom shell colors, accent stripes (dual, chevron, apex), aerodynamic visor tints (iridescent gold, ruby red, ice blue, deep smoke), racing number, and initials.
-   - Save custom helmet designs to personal garage.
-
-5. **TrackMind (2026 Circuit Explorer & Learning Quizzes)**:
+4. **TrackMind (2026 Circuit Explorer & Learning Quizzes)**:
    - All 24 circuits from the 2026 season calendar with original SVG layout drawings, telemetry stats, turn breakdowns, and DRS zones.
    - Interactive Circuit Learning Mode with track quizzes, scores, and unlockable badges.
    - Circuit-inspired liveries that launch Car Studio preconfigured with circuit themes (Monaco Sovereign Gold, Monza Velocity, Spa Titanium Ghost, Silverstone Royal Heritage, etc.).
 
-6. **GridPredict (Grand Prix Winner Challenge)**:
+5. **GridPredict (Grand Prix Winner Challenge)**:
    - Official prediction system for upcoming 2026 rounds (P1 Winner, P2 Runner-Up, P3, Pole Sitter, and Fastest Lap).
    - Duplicate prevention logic ensuring unique podium drivers.
    - Strict scoring engine: 25 pts (P1), 15 pts (P2), 10 pts (P3), 5 pts (misplaced podium driver without double-awarding), 10 pts (Pole), 10 pts (Fastest Lap).
    - Displays "Awaiting official results" for future races without inventing provisional numbers.
 
-7. **My Garage & Personal Storage**:
-   - Manage saved cars and helmets (edit, duplicate, delete with confirmation modal).
+6. **My Garage & Personal Storage**:
+   - Manage saved cars (edit, duplicate, delete with confirmation modal).
    - Bookmarked favourite drivers and favourite circuits.
    - Prediction history, earned achievements, and learning progress.
    - User Data JSON backup export and import.
 
-8. **Web Audio Synthesizer**:
+7. **Web Audio Synthesizer**:
    - Built-in Web Audio API synthesizer for V6 turbo-hybrid engine acceleration, gear shifts, visor snaps, and paddock chimes without external MP3 dependencies.
 
 ---

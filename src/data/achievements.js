@@ -9,15 +9,6 @@ export const ACHIEVEMENTS = [
     xp: 150
   },
   {
-    id: 'first_helmet',
-    name: 'Visor Locked',
-    description: 'Design and customize a personalized driver racing helmet.',
-    category: 'Design',
-    icon: 'Shield',
-    badgeColor: '#3b82f6',
-    xp: 100
-  },
-  {
     id: 'first_prediction',
     name: 'Paddock Pundit',
     description: 'Submit your first official Grand Prix podium prediction in GridPredict.',

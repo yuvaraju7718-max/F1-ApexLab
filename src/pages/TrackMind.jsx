@@ -1,35 +1,29 @@
 import React, { useState } from 'react';
-import { 
-  Compass, 
-  Search, 
-  MapPin, 
-  Trophy, 
-  CheckCircle, 
-  HelpCircle, 
-  Award, 
-  Palette, 
-  Sparkles,
-  ArrowRight,
-  ShieldAlert,
-  Zap,
-  Flag
+import {
+  Compass,
+  Search,
+  CheckCircle,
+  Award,
+  Palette
 } from 'lucide-react';
-import { CIRCUITS, getCircuitById } from '../data/circuits';
+import { CIRCUITS } from '../data/circuits';
 import CircuitCard from '../components/CircuitCard';
 import Modal from '../components/Modal';
 import { storageService } from '../services/storageService';
 import { evaluateAchievements } from '../services/achievementService';
 import { f1Audio } from '../utils/audio';
 import confetti from 'canvas-confetti';
+import { PageHeader } from '../components/ui/PageHeader';
+import { Button } from '../components/ui/Button';
+import { Badge } from '../components/ui/Card';
 
 export default function TrackMind({ onGenerateLivery, initialCircuit = null }) {
   const [circuits] = useState(CIRCUITS);
   const [favouriteCircuits, setFavouriteCircuits] = useState(storageService.get('favouriteCircuits', []));
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCircuit, setSelectedCircuit] = useState(initialCircuit);
-  const [quizScores, setQuizScores] = useState(storageService.get('quizScores', {}));
+  const [, setQuizScores] = useState(storageService.get('quizScores', {}));
 
-  // Quiz Modal State
   const [activeQuizCircuit, setActiveQuizCircuit] = useState(null);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [quizSubmitted, setQuizSubmitted] = useState(false);
@@ -77,44 +71,37 @@ export default function TrackMind({ onGenerateLivery, initialCircuit = null }) {
     }
   };
 
-  const filteredCircuits = circuits.filter(c => {
-    return c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-           c.country.toLowerCase().includes(searchQuery.toLowerCase()) ||
-           c.grandPrixName.toLowerCase().includes(searchQuery.toLowerCase());
+  const filteredCircuits = circuits.filter((c) => {
+    return (
+      c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.country.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.grandPrixName.toLowerCase().includes(searchQuery.toLowerCase())
+    );
   });
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2 text-xs font-telemetry text-red-500 mb-1">
-            <Compass className="w-4 h-4" />
-            <span>2026 CALENDAR • 24 GRAND PRIX CIRCUITS</span>
+    <div className="apx-page apx-fade-in">
+      <PageHeader
+        kicker="2026 Calendar • Interactive Circuit Explorer"
+        icon={Compass}
+        title="TRACKMIND"
+        subtitle="Interactive circuit explorer, telemetry braking maps, track guides, and circuit learning quizzes."
+        actions={
+          <div className="apx-search-wrap" style={{ minWidth: 260 }}>
+            <Search size={16} className="apx-search-icon" />
+            <input
+              type="text"
+              placeholder="Search circuit, country, GP name..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="apx-input apx-input--search"
+              aria-label="Search circuits"
+            />
           </div>
-          <h1 className="text-2xl md:text-3xl font-racing font-black text-white tracking-wide">
-            TRACKMIND
-          </h1>
-          <p className="text-xs text-gray-400">
-            Interactive circuit explorer, telemetry braking maps, track guides, and circuit learning quizzes.
-          </p>
-        </div>
+        }
+      />
 
-        {/* Global Search Bar */}
-        <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Search circuit, country, GP name..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-black/40 border border-white/10 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-red-500/50"
-          />
-        </div>
-      </div>
-
-      {/* Grid of 2026 Circuits */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="apx-grid apx-grid--3">
         {filteredCircuits.map((circuit) => (
           <CircuitCard
             key={circuit.id}
@@ -131,214 +118,203 @@ export default function TrackMind({ onGenerateLivery, initialCircuit = null }) {
         ))}
       </div>
 
-      {/* Circuit Detail Modal */}
       {selectedCircuit && (
         <Modal
           isOpen={!!selectedCircuit}
           onClose={() => setSelectedCircuit(null)}
           title={`CIRCUIT TELEMETRY • ${selectedCircuit.name.toUpperCase()}`}
-          maxWidth="max-w-4xl"
+          size="lg"
         >
-          <div className="space-y-6">
-            {/* Header info */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-black/40 border border-white/10">
-              <div>
-                <div className="flex items-center space-x-2">
-                  <span className="text-2xl">{selectedCircuit.flag}</span>
-                  <h3 className="text-lg font-racing font-bold text-white">{selectedCircuit.grandPrixName}</h3>
-                </div>
-                <p className="text-xs text-gray-400 mt-1">
-                  {selectedCircuit.location}, {selectedCircuit.country} • Round {selectedCircuit.round} • {selectedCircuit.eventDates}
-                </p>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <button
-                  onClick={() => startQuiz(selectedCircuit)}
-                  className="px-4 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/40 border border-purple-500/40 text-purple-300 font-racing font-bold text-xs flex items-center space-x-1.5 transition-colors"
-                >
-                  <Award className="w-3.5 h-3.5" />
-                  <span>TAKE TRACK QUIZ</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    const livery = selectedCircuit.inspiredLivery;
-                    setSelectedCircuit(null);
-                    if (onGenerateLivery) onGenerateLivery(livery);
-                  }}
-                  className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-racing font-bold text-xs flex items-center space-x-1.5 transition-colors shadow-lg shadow-red-950/40"
-                >
-                  <Palette className="w-3.5 h-3.5" />
-                  <span>THEMED LIVERY</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Large Interactive Track Map Drawing */}
-            <div className="h-64 sm:h-80 bg-black/60 rounded-2xl border border-white/10 flex items-center justify-center p-6 relative overflow-hidden">
-              <svg viewBox="0 0 450 400" className="w-full h-full filter drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]">
-                {/* Thick Track Base */}
-                <path
-                  d={selectedCircuit.svgPath}
-                  fill="none"
-                  stroke="#1c212f"
-                  strokeWidth="18"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                {/* Inner Tarmac */}
-                <path
-                  d={selectedCircuit.svgPath}
-                  fill="none"
-                  stroke="#0a0d14"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                {/* Glowing Apex Racing Line */}
-                <path
-                  d={selectedCircuit.svgPath}
-                  fill="none"
-                  stroke="#ef4444"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                {/* Start Grid Marker */}
-                <circle cx="100" cy="280" r="6" fill="#facc15" />
-              </svg>
-
-              <div className="absolute top-4 left-4 text-xs font-telemetry text-gray-400 bg-black/70 px-3 py-1.5 rounded-lg border border-white/10">
-                DRS ZONES: <span className="text-white font-bold">{selectedCircuit.drsZones}</span> | DIRECTION: <span className="text-white font-bold">{selectedCircuit.raceDirection}</span>
-              </div>
-            </div>
-
-            {/* Turn-by-Turn Key Sections */}
+          <div className="apx-inset apx-between" style={{ flexWrap: 'wrap' }}>
             <div>
-              <h4 className="text-xs font-racing font-bold text-gray-400 uppercase tracking-wider mb-2">
-                Notable Turns & Braking Zones
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {selectedCircuit.turns.map((turn) => (
-                  <div key={turn.number} className="p-3 bg-black/30 rounded-xl border border-white/5 space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-racing font-bold text-white">
-                        Turn {turn.number} • {turn.name}
-                      </span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-gray-300 font-mono">
-                        {turn.speed} Speed • Gear {turn.gear}
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-400 leading-relaxed">
-                      {turn.advice}
-                    </p>
-                  </div>
-                ))}
+              <div className="apx-row" style={{ gap: '8px' }}>
+                <span style={{ fontSize: '1.5rem' }}>{selectedCircuit.flag}</span>
+                <h3 className="apx-card-title">{selectedCircuit.grandPrixName}</h3>
               </div>
+              <p className="apx-muted" style={{ marginTop: 4 }}>
+                {selectedCircuit.location}, {selectedCircuit.country} • Round {selectedCircuit.round} • {selectedCircuit.eventDates}
+              </p>
             </div>
 
-            {/* Beginner Guide & Famous Moments */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 bg-black/20 rounded-xl border border-white/5 space-y-2">
-                <h5 className="text-xs font-racing font-bold text-cyan-400 uppercase tracking-wide">
-                  Driving Strategy & Setup
-                </h5>
-                <p className="text-xs text-gray-300 leading-relaxed">
-                  {selectedCircuit.drivingGuide}
-                </p>
-              </div>
+            <div className="apx-row-wrap">
+              <Button variant="purple" size="sm" onClick={() => startQuiz(selectedCircuit)}>
+                <Award size={14} />
+                <span>Take Track Quiz</span>
+              </Button>
 
-              <div className="p-4 bg-black/20 rounded-xl border border-white/5 space-y-2">
-                <h5 className="text-xs font-racing font-bold text-amber-400 uppercase tracking-wide">
-                  Iconic Moments & History
-                </h5>
-                <p className="text-xs text-gray-300 leading-relaxed">
-                  {selectedCircuit.famousMoments}
-                </p>
-              </div>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  const livery = selectedCircuit.inspiredLivery;
+                  setSelectedCircuit(null);
+                  if (onGenerateLivery) onGenerateLivery(livery);
+                }}
+              >
+                <Palette size={14} />
+                <span>Themed Livery</span>
+              </Button>
+            </div>
+          </div>
+
+          <div className="apx-track-preview apx-track-preview--lg">
+            <svg viewBox="0 0 450 400" className="apx-track-svg">
+              <path
+                d={selectedCircuit.svgPath}
+                fill="none"
+                stroke="#1c2334"
+                strokeWidth="18"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={selectedCircuit.svgPath}
+                fill="none"
+                stroke="#0a0d14"
+                strokeWidth="12"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={selectedCircuit.svgPath}
+                fill="none"
+                stroke="#e10600"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="100" cy="280" r="6" fill="#f59e0b" />
+            </svg>
+
+            <div
+              className="apx-hud-chip"
+              style={{ position: 'absolute', top: 12, left: 12, pointerEvents: 'none' }}
+            >
+              DRS ZONES: <strong style={{ color: '#fff' }}>{selectedCircuit.drsZones}</strong> | DIRECTION:{' '}
+              <strong style={{ color: '#fff' }}>{selectedCircuit.raceDirection}</strong>
+            </div>
+          </div>
+
+          <div className="apx-stack-sm">
+            <h4 className="apx-kicker" style={{ color: 'var(--text-secondary)' }}>
+              Notable Turns & Braking Zones
+            </h4>
+            <div className="apx-grid apx-grid--2">
+              {selectedCircuit.turns.map((turn) => (
+                <div key={turn.number} className="apx-inset apx-stack-sm">
+                  <div className="apx-between">
+                    <span className="font-racing" style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>
+                      Turn {turn.number} • {turn.name}
+                    </span>
+                    <Badge variant="neutral">
+                      {turn.speed} • G{turn.gear}
+                    </Badge>
+                  </div>
+                  <p className="apx-muted" style={{ color: 'var(--text-secondary)' }}>{turn.advice}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="apx-grid apx-grid--2">
+            <div className="apx-inset apx-stack-sm">
+              <h5 className="apx-kicker apx-kicker--cyan">Driving Strategy & Setup</h5>
+              <p className="apx-subtitle" style={{ fontSize: '0.8rem' }}>{selectedCircuit.drivingGuide}</p>
+            </div>
+
+            <div className="apx-inset apx-stack-sm">
+              <h5 className="apx-kicker" style={{ color: 'var(--accent-amber)' }}>Iconic Moments & History</h5>
+              <p className="apx-subtitle" style={{ fontSize: '0.8rem' }}>{selectedCircuit.famousMoments}</p>
             </div>
           </div>
         </Modal>
       )}
 
-      {/* Interactive Circuit Quiz Modal */}
       {activeQuizCircuit && (
         <Modal
           isOpen={!!activeQuizCircuit}
           onClose={() => setActiveQuizCircuit(null)}
           title={`CIRCUIT KNOWLEDGE CHALLENGE • ${activeQuizCircuit.name.toUpperCase()}`}
-          maxWidth="max-w-lg"
+          size="sm"
         >
-          <div className="space-y-5">
-            <div className="p-4 bg-purple-950/20 border border-purple-500/30 rounded-2xl">
-              <div className="flex items-center space-x-2 text-xs font-racing font-bold text-purple-400 mb-2">
-                <Award className="w-4 h-4" />
-                <span>CIRCUIT LEARNING MODE</span>
-              </div>
-              <h3 className="text-sm font-semibold text-white leading-relaxed">
-                {activeQuizCircuit.quiz.question}
-              </h3>
+          <div className="apx-alert apx-alert--info" style={{ flexDirection: 'column', gap: '8px' }}>
+            <div className="apx-kicker" style={{ color: '#c4b5fd' }}>
+              <Award size={14} />
+              <span>Circuit Learning Mode</span>
             </div>
+            <h3 style={{ fontSize: '0.95rem', fontWeight: 600, color: '#fff', lineHeight: 1.45 }}>
+              {activeQuizCircuit.quiz.question}
+            </h3>
+          </div>
 
-            {/* Options */}
-            <div className="space-y-2">
-              {activeQuizCircuit.quiz.options.map((opt, idx) => {
-                const isSelected = selectedAnswer === idx;
-                const isCorrect = idx === activeQuizCircuit.quiz.correctIndex;
-                let btnStyle = 'bg-black/30 border-white/10 text-gray-300 hover:bg-white/5';
+          <div className="apx-stack-sm">
+            {activeQuizCircuit.quiz.options.map((opt, idx) => {
+              const isSelected = selectedAnswer === idx;
+              const isCorrect = idx === activeQuizCircuit.quiz.correctIndex;
+              const extraStyle = {};
 
-                if (quizSubmitted) {
-                  if (isCorrect) btnStyle = 'bg-emerald-950/40 border-emerald-500 text-emerald-300 font-bold';
-                  else if (isSelected) btnStyle = 'bg-red-950/40 border-red-500 text-red-300';
+              if (quizSubmitted) {
+                if (isCorrect) {
+                  extraStyle.background = 'var(--accent-emerald-soft)';
+                  extraStyle.borderColor = 'var(--accent-emerald)';
+                  extraStyle.color = '#6ee7b7';
                 } else if (isSelected) {
-                  btnStyle = 'bg-purple-600/30 border-purple-500 text-white font-bold';
+                  extraStyle.background = 'var(--accent-red-soft)';
+                  extraStyle.borderColor = 'var(--accent-red)';
+                  extraStyle.color = '#fca5a5';
                 }
+              } else if (isSelected) {
+                extraStyle.background = 'var(--accent-purple-soft)';
+                extraStyle.borderColor = 'var(--accent-purple)';
+                extraStyle.color = '#fff';
+              }
 
-                return (
-                  <button
-                    key={idx}
-                    disabled={quizSubmitted}
-                    onClick={() => {
-                      f1Audio.playClick();
-                      setSelectedAnswer(idx);
-                    }}
-                    className={`w-full p-3 rounded-xl border text-left text-xs transition-colors flex items-center justify-between ${btnStyle}`}
-                  >
-                    <span>{opt}</span>
-                    {quizSubmitted && isCorrect && <CheckCircle className="w-4 h-4 text-emerald-400" />}
-                  </button>
-                );
-              })}
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  disabled={quizSubmitted}
+                  onClick={() => {
+                    f1Audio.playClick();
+                    setSelectedAnswer(idx);
+                  }}
+                  className="apx-inset apx-between"
+                  style={{
+                    width: '100%',
+                    textAlign: 'left',
+                    fontSize: '0.82rem',
+                    fontWeight: isSelected || (quizSubmitted && isCorrect) ? 700 : 500,
+                    ...extraStyle
+                  }}
+                >
+                  <span>{opt}</span>
+                  {quizSubmitted && isCorrect && <CheckCircle size={16} style={{ color: 'var(--accent-emerald)' }} />}
+                </button>
+              );
+            })}
+          </div>
+
+          {quizSubmitted && (
+            <div className="apx-inset apx-fade-in" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+              <strong style={{ color: '#fff' }}>Analysis: </strong>
+              {activeQuizCircuit.quiz.explanation}
             </div>
+          )}
 
-            {/* Explanation after submission */}
-            {quizSubmitted && (
-              <div className="p-3 bg-black/40 rounded-xl border border-white/5 text-xs text-gray-300 animate-fadeIn">
-                <span className="font-bold text-white">Analysis: </span>
-                {activeQuizCircuit.quiz.explanation}
-              </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            {!quizSubmitted ? (
+              <Button
+                variant="purple"
+                disabled={selectedAnswer === null}
+                onClick={handleAnswerSubmit}
+              >
+                Confirm Answer
+              </Button>
+            ) : (
+              <Button variant="secondary" onClick={() => setActiveQuizCircuit(null)}>
+                Close
+              </Button>
             )}
-
-            {/* Action */}
-            <div className="pt-2 flex justify-end">
-              {!quizSubmitted ? (
-                <button
-                  disabled={selectedAnswer === null}
-                  onClick={handleAnswerSubmit}
-                  className="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white font-racing font-bold text-xs shadow-lg shadow-purple-950/40 transition-colors"
-                >
-                  CONFIRM ANSWER
-                </button>
-              ) : (
-                <button
-                  onClick={() => setActiveQuizCircuit(null)}
-                  className="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-racing font-bold text-xs transition-colors"
-                >
-                  CLOSE
-                </button>
-              )}
-            </div>
           </div>
         </Modal>
       )}

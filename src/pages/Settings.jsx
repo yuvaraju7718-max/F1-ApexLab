@@ -1,18 +1,17 @@
 import React, { useState } from 'react';
-import { 
-  Settings as SettingsIcon, 
-  RotateCcw, 
-  Volume2, 
-  VolumeX, 
-  Eye, 
-  Film, 
-  Save, 
-  Check, 
-  AlertTriangle,
-  Info
+import {
+  Settings as SettingsIcon,
+  Film,
+  Save,
+  Check,
+  AlertTriangle
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { f1Audio } from '../utils/audio';
+import { PageHeader } from '../components/ui/PageHeader';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { Input, ToggleSwitch } from '../components/ui/FormControls';
 
 export default function Settings({ onReplayIntro }) {
   const [profile, setProfile] = useState(storageService.get('userProfile', { nickname: 'ApexDriver_01', bio: '' }));
@@ -41,183 +40,151 @@ export default function Settings({ onReplayIntro }) {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-4xl mx-auto">
-      <div>
-        <div className="flex items-center space-x-2 text-xs font-telemetry text-red-500 mb-1">
-          <SettingsIcon className="w-4 h-4" />
-          <span>SYSTEM PREFERENCES & TELEMETRY PROFILE</span>
-        </div>
-        <h1 className="text-2xl md:text-3xl font-racing font-black text-white tracking-wide">
-          SETTINGS & ACCESSIBILITY
-        </h1>
-        <p className="text-xs text-gray-400">
-          Configure your local paddock experience, manage cinematic playback, and adjust audio options.
-        </p>
-      </div>
+    <div className="apx-page apx-page--narrow apx-fade-in">
+      <PageHeader
+        kicker="System Preferences & Telemetry Profile"
+        icon={SettingsIcon}
+        title="SETTINGS & ACCESSIBILITY"
+        subtitle="Configure your local paddock experience, manage cinematic playback, and adjust audio options."
+      />
 
-      <form onSubmit={handleSaveProfile} className="space-y-6">
-        {/* User Profile Info */}
-        <div className="glass-panel p-6 rounded-3xl border border-white/10 space-y-4">
-          <h2 className="text-sm font-racing font-bold text-white tracking-wider flex items-center space-x-2">
-            <span>DRIVER PROFILE</span>
-          </h2>
+      <form onSubmit={handleSaveProfile} className="apx-stack-lg">
+        <Card className="apx-stack-md">
+          <h2 className="apx-section-title">Driver Profile</h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs text-gray-400 block mb-1.5">Paddock Call-Sign / Nickname</label>
-              <input
-                type="text"
-                value={profile.nickname}
-                onChange={(e) => setProfile({ ...profile, nickname: e.target.value })}
-                className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-racing font-bold"
-                placeholder="ApexDriver_01"
-              />
-            </div>
+          <div className="apx-grid apx-grid--2">
+            <Input
+              label="Paddock Call-Sign / Nickname"
+              type="text"
+              value={profile.nickname}
+              onChange={(e) => setProfile({ ...profile, nickname: e.target.value })}
+              className="font-racing"
+              placeholder="ApexDriver_01"
+            />
 
-            <div>
-              <label className="text-xs text-gray-400 block mb-1.5">Bio / Motorsport Focus</label>
-              <input
-                type="text"
-                value={profile.bio || ''}
-                onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
-                placeholder="Aerodynamics & Pit Wall Strategy"
-              />
-            </div>
+            <Input
+              label="Bio / Motorsport Focus"
+              type="text"
+              value={profile.bio || ''}
+              onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
+              placeholder="Aerodynamics & Pit Wall Strategy"
+            />
           </div>
-        </div>
+        </Card>
 
-        {/* Cinematic & Accessibility Preferences */}
-        <div className="glass-panel p-6 rounded-3xl border border-white/10 space-y-5">
-          <h2 className="text-sm font-racing font-bold text-white tracking-wider">
-            CINEMATIC & AUDIO SETTINGS
-          </h2>
+        <Card className="apx-stack-md">
+          <h2 className="apx-section-title">Cinematic & Audio Settings</h2>
 
-          <div className="space-y-4">
-            {/* Replay 3D Intro Button */}
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-black/30 border border-white/5">
+          <div className="apx-stack-sm">
+            <div className="apx-setting-row">
               <div>
-                <div className="text-xs font-semibold text-white flex items-center space-x-2">
-                  <Film className="w-4 h-4 text-red-500" />
+                <div className="apx-row" style={{ gap: '8px', fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>
+                  <Film size={16} style={{ color: 'var(--accent-red)' }} />
                   <span>Replay 3D Opening Cinematic</span>
                 </div>
-                <div className="text-[11px] text-gray-400 mt-0.5">
+                <p className="apx-muted" style={{ marginTop: 3 }}>
                   Launch the 4-scene Red Bull-inspired F1 car entrance, driver helmet removal, and starting lights.
-                </div>
+                </p>
               </div>
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="sm"
                 onClick={() => {
                   f1Audio.playGearShift();
                   onReplayIntro();
                 }}
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-racing font-bold text-xs transition-colors shrink-0 shadow-md shadow-red-950/40"
               >
-                REPLAY INTRO
-              </button>
+                Replay Intro
+              </Button>
             </div>
 
-            {/* Skip Intro Always Toggle */}
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-black/30 border border-white/5">
+            <div className="apx-setting-row">
               <div>
-                <div className="text-xs font-semibold text-white">Always Skip Opening Cinematic</div>
-                <div className="text-[11px] text-gray-400 mt-0.5">
+                <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>
+                  Always Skip Opening Cinematic
+                </div>
+                <p className="apx-muted" style={{ marginTop: 3 }}>
                   Directly load into the dashboard when opening ApexLab.
-                </div>
+                </p>
               </div>
-              <input
-                type="checkbox"
+              <ToggleSwitch
                 checked={skipIntroAlways}
-                onChange={(e) => setSkipIntroAlways(e.target.checked)}
-                className="w-5 h-5 accent-red-600 cursor-pointer"
+                onChange={setSkipIntroAlways}
+                label="Always skip opening cinematic"
               />
             </div>
 
-            {/* Audio Effects Toggle */}
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-black/30 border border-white/5">
+            <div className="apx-setting-row">
               <div>
-                <div className="text-xs font-semibold text-white">Synthesized Engine Audio</div>
-                <div className="text-[11px] text-gray-400 mt-0.5">
+                <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>
+                  Synthesized Engine Audio
+                </div>
+                <p className="apx-muted" style={{ marginTop: 3 }}>
                   Enable client-side synthesized V6 hybrid revs, visor snap, and gear shifts.
-                </div>
+                </p>
               </div>
-              <input
-                type="checkbox"
+              <ToggleSwitch
                 checked={soundEnabled}
-                onChange={(e) => setSoundEnabled(e.target.checked)}
-                className="w-5 h-5 accent-red-600 cursor-pointer"
+                onChange={setSoundEnabled}
+                label="Enable synthesized engine audio"
               />
             </div>
 
-            {/* Reduced Motion Toggle */}
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-black/30 border border-white/5">
+            <div className="apx-setting-row">
               <div>
-                <div className="text-xs font-semibold text-white">Reduced Motion Mode</div>
-                <div className="text-[11px] text-gray-400 mt-0.5">
-                  Bypasses high-speed rotational sweeps and heavy transitions for accessibility.
+                <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>
+                  Reduced Motion Mode
                 </div>
+                <p className="apx-muted" style={{ marginTop: 3 }}>
+                  Bypasses high-speed rotational sweeps and heavy transitions for accessibility.
+                </p>
               </div>
-              <input
-                type="checkbox"
+              <ToggleSwitch
                 checked={reducedMotion}
-                onChange={(e) => setReducedMotion(e.target.checked)}
-                className="w-5 h-5 accent-red-600 cursor-pointer"
+                onChange={setReducedMotion}
+                label="Reduced motion mode"
               />
             </div>
           </div>
-        </div>
+        </Card>
 
-        {/* Save Bar */}
-        <div className="flex items-center justify-between">
-          <button
-            type="submit"
-            className="flex items-center space-x-2 px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-racing font-bold text-xs shadow-lg shadow-red-950/40 transition-colors"
-          >
-            {savedSuccess ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-            <span>{savedSuccess ? 'PREFERENCES SAVED' : 'SAVE PREFERENCES'}</span>
-          </button>
+        <div className="apx-between" style={{ flexWrap: 'wrap' }}>
+          <Button type="submit" variant="primary" size="lg">
+            {savedSuccess ? <Check size={16} /> : <Save size={16} />}
+            <span>{savedSuccess ? 'Preferences Saved' : 'Save Preferences'}</span>
+          </Button>
 
-          <button
-            type="button"
-            onClick={() => setShowResetConfirm(true)}
-            className="text-xs text-gray-500 hover:text-red-400 transition-colors"
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={() => setShowResetConfirm(true)}>
             Reset local browser data
-          </button>
+          </Button>
         </div>
       </form>
 
-      {/* Reset Confirmation Dialog */}
       {showResetConfirm && (
-        <div className="p-4 rounded-2xl bg-red-950/40 border border-red-500/50 space-y-3 animate-fadeIn">
-          <div className="flex items-center space-x-2 text-xs font-racing font-bold text-red-400">
-            <AlertTriangle className="w-4 h-4" />
-            <span>CONFIRM LOCAL STORAGE DATA RESET</span>
+        <div className="apx-alert apx-alert--error apx-fade-in" style={{ flexDirection: 'column', gap: '12px' }}>
+          <div className="apx-row" style={{ gap: '8px', fontWeight: 700 }} >
+            <AlertTriangle size={16} />
+            <span className="font-racing">CONFIRM LOCAL STORAGE DATA RESET</span>
           </div>
-          <p className="text-xs text-gray-300">
-            This will reset all saved cars, custom helmets, favourites, and prediction histories back to initial defaults. Are you sure?
+          <p style={{ fontSize: '0.8rem' }}>
+            This will reset all saved cars, favourites, and prediction histories back to initial defaults. Are you sure?
           </p>
-          <div className="flex items-center space-x-3">
-            <button
-              onClick={handleResetData}
-              className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs"
-            >
-              YES, RESET ALL DATA
-            </button>
-            <button
-              onClick={() => setShowResetConfirm(false)}
-              className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs"
-            >
-              CANCEL
-            </button>
+          <div className="apx-row">
+            <Button variant="danger" size="sm" onClick={handleResetData}>
+              Yes, Reset All Data
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setShowResetConfirm(false)}>
+              Cancel
+            </Button>
           </div>
         </div>
       )}
 
-      {/* Architecture Disclaimer */}
-      <div className="p-4 rounded-2xl bg-black/20 border border-white/5 text-[11px] text-gray-500 space-y-1">
-        <div className="font-racing font-bold text-gray-400">APEXLAB ARCHITECTURAL SPECIFICATION</div>
-        <p>
+      <div className="apx-inset apx-stack-sm">
+        <div className="apx-kicker" style={{ color: 'var(--text-secondary)' }}>
+          ApexLab Architectural Specification
+        </div>
+        <p className="apx-muted" style={{ lineHeight: 1.55 }}>
           100% frontend-only client architecture. Three.js WebGL 3D rendering. All race calendar data, verified results, and telemetry profiles are bundled and offline capable without external backend servers.
         </p>
       </div>

@@ -1,35 +1,31 @@
 import React, { useState } from 'react';
-import { 
-  Target, 
-  Trophy, 
-  Flame, 
-  Calendar, 
-  Check, 
-  Clock, 
-  AlertCircle, 
-  HelpCircle, 
-  ShieldCheck, 
-  Sparkles,
-  BarChart3,
-  Award,
-  ChevronDown
+import {
+  Target,
+  Trophy,
+  Check,
+  Clock,
+  AlertCircle,
+  ShieldCheck
 } from 'lucide-react';
 import { RACE_CALENDAR } from '../data/raceCalendar';
 import { VERIFIED_RACE_RESULTS } from '../data/raceResults';
-import { CIRCUITS, getCircuitById } from '../data/circuits';
+import { getCircuitById } from '../data/circuits';
 import { DRIVERS, getDriverById } from '../data/drivers';
 import { storageService } from '../services/storageService';
 import { calculatePredictionScore, calculateSeasonStats } from '../services/predictionService';
 import { evaluateAchievements } from '../services/achievementService';
 import { f1Audio } from '../utils/audio';
 import confetti from 'canvas-confetti';
+import { PageHeader } from '../components/ui/PageHeader';
+import { Button } from '../components/ui/Button';
+import { Card, Badge } from '../components/ui/Card';
+import { Select } from '../components/ui/FormControls';
 
 export default function Challenges() {
   const [calendar] = useState(RACE_CALENDAR);
-  const [selectedRoundId, setSelectedRoundId] = useState('round-3-melbourne'); // Round 3 is open
+  const [selectedRoundId, setSelectedRoundId] = useState('round-3-melbourne');
   const [predictions, setPredictions] = useState(storageService.getPredictions());
 
-  // Form State for Active Prediction
   const currentSavedPrediction = predictions[selectedRoundId] || {};
   const [winnerId, setWinnerId] = useState(currentSavedPrediction.winnerId || 'norris');
   const [secondId, setSecondId] = useState(currentSavedPrediction.secondId || 'verstappen');
@@ -39,11 +35,10 @@ export default function Challenges() {
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [validationError, setValidationError] = useState('');
 
-  const selectedRace = calendar.find(r => r.id === selectedRoundId) || calendar[0];
+  const selectedRace = calendar.find((r) => r.id === selectedRoundId) || calendar[0];
   const selectedCircuit = getCircuitById(selectedRace.circuitId);
   const verifiedResult = VERIFIED_RACE_RESULTS[selectedRoundId];
 
-  // Refresh form when round selection changes
   const handleSelectRound = (roundId) => {
     f1Audio.playClick();
     setSelectedRoundId(roundId);
@@ -60,7 +55,6 @@ export default function Challenges() {
     e.preventDefault();
     setValidationError('');
 
-    // Rule: Prevent the same driver from being selected for multiple podium positions
     if (winnerId === secondId || winnerId === thirdId || secondId === thirdId) {
       setValidationError('Each podium spot (P1, P2, P3) must feature a unique driver.');
       return;
@@ -85,7 +79,7 @@ export default function Challenges() {
         particleCount: 50,
         spread: 60,
         origin: { y: 0.8 },
-        colors: ['#ef4444', '#10b981', '#f59e0b']
+        colors: ['#e10600', '#10b981', '#f59e0b']
       });
     } catch {
       // safe fallback
@@ -98,58 +92,51 @@ export default function Challenges() {
   const stats = calculateSeasonStats(predictions);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-8 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2 text-xs font-telemetry text-red-500 mb-1">
-            <Target className="w-4 h-4" />
-            <span>GRIDPREDICT • 2026 OFFICIAL CHALLENGE</span>
+    <div className="apx-page apx-fade-in">
+      <PageHeader
+        kicker="GridPredict • 2026 Official Challenge"
+        icon={Target}
+        title="GRAND PRIX PREDICTION HUB"
+        subtitle="Lock in your podium, pole, and fastest lap forecasts. Earn points and climb the local paddock leaderboard."
+        actions={
+          <div className="apx-metric-card" style={{ padding: '12px 18px' }}>
+            <Trophy size={22} style={{ color: 'var(--accent-amber)' }} />
+            <div>
+              <div className="apx-metric-label">Season Score</div>
+              <div className="apx-metric-value" style={{ color: '#fbbf24', fontSize: '1.15rem' }}>
+                {stats.totalPoints} PTS
+              </div>
+            </div>
           </div>
-          <h1 className="text-2xl md:text-3xl font-racing font-black text-white tracking-wide">
-            GRAND PRIX PREDICTION HUB
-          </h1>
-          <p className="text-xs text-gray-400">
-            Lock in your podium, pole, and fastest lap forecasts. Earn points and climb the local paddock leaderboard.
-          </p>
-        </div>
-
-        {/* Total Points Callout */}
-        <div className="glass-panel px-5 py-3 rounded-2xl border border-yellow-500/30 flex items-center space-x-3 bg-yellow-500/5">
-          <Trophy className="w-6 h-6 text-yellow-400" />
-          <div>
-            <div className="text-[10px] text-gray-400 font-telemetry">SEASON SCORE</div>
-            <div className="text-xl font-racing font-bold text-yellow-400">{stats.totalPoints} PTS</div>
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* KPI Stats Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="glass-panel p-4 rounded-2xl border border-white/10">
-          <div className="text-[11px] text-gray-500 font-telemetry">RACES SCORED</div>
-          <div className="text-xl font-racing font-bold text-white mt-1">{stats.scoredRacesCount}</div>
-        </div>
-        <div className="glass-panel p-4 rounded-2xl border border-white/10">
-          <div className="text-[11px] text-gray-500 font-telemetry">WINNER ACCURACY</div>
-          <div className="text-xl font-racing font-bold text-emerald-400 mt-1">{stats.winAccuracy}%</div>
-        </div>
-        <div className="glass-panel p-4 rounded-2xl border border-white/10">
-          <div className="text-[11px] text-gray-500 font-telemetry">PERFECT PODIUMS</div>
-          <div className="text-xl font-racing font-bold text-amber-400 mt-1">{stats.perfectPodiumsCount}</div>
-        </div>
-        <div className="glass-panel p-4 rounded-2xl border border-white/10">
-          <div className="text-[11px] text-gray-500 font-telemetry">CURRENT STREAK</div>
-          <div className="text-xl font-racing font-bold text-red-400 mt-1">{stats.currentStreak} RACES</div>
-        </div>
+      <div className="apx-grid apx-grid--4">
+        <Card padding="sm">
+          <div className="apx-metric-label">Races Scored</div>
+          <div className="apx-metric-value">{stats.scoredRacesCount}</div>
+        </Card>
+        <Card padding="sm">
+          <div className="apx-metric-label">Winner Accuracy</div>
+          <div className="apx-metric-value" style={{ color: '#34d399' }}>{stats.winAccuracy}%</div>
+        </Card>
+        <Card padding="sm">
+          <div className="apx-metric-label">Perfect Podiums</div>
+          <div className="apx-metric-value" style={{ color: '#fbbf24' }}>{stats.perfectPodiumsCount}</div>
+        </Card>
+        <Card padding="sm">
+          <div className="apx-metric-label">Current Streak</div>
+          <div className="apx-metric-value" style={{ color: '#f87171' }}>{stats.currentStreak} RACES</div>
+        </Card>
       </div>
 
       {/* Race Selector Strip */}
-      <div>
-        <label className="text-xs font-racing font-bold text-gray-400 uppercase tracking-wider block mb-3">
+      <div className="apx-stack-sm">
+        <label className="apx-kicker" style={{ color: 'var(--text-secondary)' }}>
           Select Grand Prix Round
         </label>
-        <div className="flex space-x-3 overflow-x-auto pb-2">
+        <div className="apx-round-strip">
           {calendar.map((race) => {
             const isSelected = race.id === selectedRoundId;
             const isCompleted = race.status === 'completed';
@@ -159,27 +146,28 @@ export default function Challenges() {
             return (
               <button
                 key={race.id}
+                type="button"
                 onClick={() => handleSelectRound(race.id)}
-                className={`p-3.5 rounded-2xl text-left border min-w-[210px] shrink-0 transition-all ${
-                  isSelected 
-                    ? 'bg-gradient-to-br from-red-950/40 to-slate-900 border-red-500 text-white shadow-lg shadow-red-950/30' 
-                    : 'bg-black/30 border-white/10 text-gray-400 hover:text-white hover:bg-white/5'
-                }`}
+                className={`apx-round-btn ${isSelected ? 'apx-round-btn--active' : ''}`.trim()}
               >
-                <div className="flex items-center justify-between text-[11px] mb-1.5">
-                  <span className="font-mono font-bold text-red-500">R{race.round}</span>
-                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
-                    isCompleted ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' :
-                    isOpen ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 animate-pulse' :
-                    'bg-white/10 text-gray-400'
-                  }`}>
-                    {race.status}
+                <div className="apx-between">
+                  <span className="font-mono" style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-red)' }}>
+                    R{race.round}
                   </span>
+                  <Badge
+                    variant={isCompleted ? 'cyan' : isOpen ? 'emerald' : 'neutral'}
+                    live={isOpen}
+                    liveColor="emerald"
+                  >
+                    {race.status}
+                  </Badge>
                 </div>
-                <div className="text-xs font-racing font-bold text-white line-clamp-1">{race.name}</div>
-                <div className="text-[10px] text-gray-500 mt-1 flex items-center justify-between">
+                <div className="font-racing apx-clamp-1" style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>
+                  {race.name}
+                </div>
+                <div className="apx-between apx-muted" style={{ fontSize: '0.7rem' }}>
                   <span>{new Date(race.date).toLocaleDateString()}</span>
-                  {hasUserPrediction && <span className="text-emerald-400 font-semibold">✓ Saved</span>}
+                  {hasUserPrediction && <span style={{ color: '#34d399', fontWeight: 600 }}>✓ Saved</span>}
                 </div>
               </button>
             );
@@ -188,211 +176,211 @@ export default function Challenges() {
       </div>
 
       {/* Main Prediction Interface & Round Details */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left: Prediction Submission Form (2 Cols) */}
-        <div className="lg:col-span-2 glass-panel rounded-3xl p-6 border border-white/10 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
+      <div className="apx-grid apx-grid--2-1">
+        <Card className="apx-stack-lg">
+          <div className="apx-between" style={{ flexWrap: 'wrap', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 16 }}>
             <div>
-              <h2 className="text-lg font-racing font-bold text-white flex items-center space-x-2">
-                <span>{selectedRace.name}</span>
-              </h2>
-              <p className="text-xs text-gray-400 mt-0.5">
+              <h2 className="apx-card-title">{selectedRace.name}</h2>
+              <p className="apx-muted" style={{ marginTop: 4 }}>
                 {selectedCircuit?.name} • Deadline: {new Date(selectedRace.deadline).toUTCString()}
               </p>
             </div>
-
-            <div className="flex items-center space-x-2">
-              <span className={`text-xs px-2.5 py-1 rounded-full font-bold uppercase ${
-                selectedRace.status === 'open' 
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' 
-                  : 'bg-white/10 text-gray-300'
-              }`}>
-                {selectedRace.status === 'open' ? 'Predictions Open' : selectedRace.status.toUpperCase()}
-              </span>
-            </div>
+            <Badge variant={selectedRace.status === 'open' ? 'emerald' : 'neutral'}>
+              {selectedRace.status === 'open' ? 'Predictions Open' : selectedRace.status.toUpperCase()}
+            </Badge>
           </div>
 
           {validationError && (
-            <div className="p-3 bg-red-950/40 border border-red-500/50 rounded-xl text-xs text-red-300 flex items-center space-x-2 animate-fadeIn">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <div className="apx-alert apx-alert--error apx-fade-in">
+              <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
               <span>{validationError}</span>
             </div>
           )}
 
           {submitSuccess && (
-            <div className="p-3 bg-emerald-950/40 border border-emerald-500/50 rounded-xl text-xs text-emerald-300 flex items-center space-x-2 animate-fadeIn">
-              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+            <div className="apx-alert apx-alert--success apx-fade-in">
+              <Check size={16} style={{ flexShrink: 0, marginTop: 1 }} />
               <span>Prediction submitted and saved locally! Good luck on race day.</span>
             </div>
           )}
 
-          <form onSubmit={handlePredictionSubmit} className="space-y-5">
-            {/* Podium Picks (P1, P2, P3) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {/* Winner (P1 - 25 pts) */}
-              <div className="p-4 rounded-2xl bg-black/40 border border-yellow-500/40 space-y-2">
-                <div className="flex items-center justify-between text-xs font-racing font-bold text-yellow-400">
-                  <span>P1 WINNER</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-yellow-500/20">25 PTS</span>
+          <form onSubmit={handlePredictionSubmit} className="apx-stack-md">
+            <div className="apx-grid apx-grid--3">
+              <div className="apx-podium-slot apx-podium-slot--p1">
+                <div className="apx-between">
+                  <span className="font-racing" style={{ fontSize: '0.75rem', fontWeight: 700, color: '#fbbf24' }}>
+                    P1 WINNER
+                  </span>
+                  <Badge variant="amber">25 PTS</Badge>
                 </div>
-                <select
+                <Select
                   disabled={selectedRace.status === 'completed'}
                   value={winnerId}
                   onChange={(e) => setWinnerId(e.target.value)}
-                  className="w-full bg-black/60 border border-white/10 rounded-xl p-2.5 text-xs font-racing font-bold text-white focus:outline-none focus:border-yellow-500/50"
+                  className="font-racing"
+                  aria-label="Predicted race winner"
                 >
-                  {DRIVERS.map(d => (
-                    <option key={d.id} value={d.id}>{d.name} (#{d.number} - {d.team})</option>
+                  {DRIVERS.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name} (#{d.number} - {d.team})
+                    </option>
                   ))}
-                </select>
-                <div className="text-[10px] text-gray-500">Pick top step of the podium</div>
+                </Select>
+                <div className="apx-muted" style={{ fontSize: '0.7rem' }}>Pick top step of the podium</div>
               </div>
 
-              {/* 2nd Place (15 pts) */}
-              <div className="p-4 rounded-2xl bg-black/40 border border-slate-400/40 space-y-2">
-                <div className="flex items-center justify-between text-xs font-racing font-bold text-slate-300">
-                  <span>P2 RUNNER-UP</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10">15 PTS</span>
+              <div className="apx-podium-slot apx-podium-slot--p2">
+                <div className="apx-between">
+                  <span className="font-racing" style={{ fontSize: '0.75rem', fontWeight: 700, color: '#cbd5e1' }}>
+                    P2 RUNNER-UP
+                  </span>
+                  <Badge variant="neutral">15 PTS</Badge>
                 </div>
-                <select
+                <Select
                   disabled={selectedRace.status === 'completed'}
                   value={secondId}
                   onChange={(e) => setSecondId(e.target.value)}
-                  className="w-full bg-black/60 border border-white/10 rounded-xl p-2.5 text-xs font-racing font-bold text-white focus:outline-none focus:border-slate-400/50"
+                  className="font-racing"
+                  aria-label="Predicted second place"
                 >
-                  {DRIVERS.map(d => (
-                    <option key={d.id} value={d.id}>{d.name} (#{d.number} - {d.team})</option>
+                  {DRIVERS.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name} (#{d.number} - {d.team})
+                    </option>
                   ))}
-                </select>
-                <div className="text-[10px] text-gray-500">Pick 2nd place finisher</div>
+                </Select>
+                <div className="apx-muted" style={{ fontSize: '0.7rem' }}>Pick 2nd place finisher</div>
               </div>
 
-              {/* 3rd Place (10 pts) */}
-              <div className="p-4 rounded-2xl bg-black/40 border border-amber-700/40 space-y-2">
-                <div className="flex items-center justify-between text-xs font-racing font-bold text-amber-500">
-                  <span>P3 PODIUM</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20">10 PTS</span>
+              <div className="apx-podium-slot apx-podium-slot--p3">
+                <div className="apx-between">
+                  <span className="font-racing" style={{ fontSize: '0.75rem', fontWeight: 700, color: '#f59e0b' }}>
+                    P3 PODIUM
+                  </span>
+                  <Badge variant="amber">10 PTS</Badge>
                 </div>
-                <select
+                <Select
                   disabled={selectedRace.status === 'completed'}
                   value={thirdId}
                   onChange={(e) => setThirdId(e.target.value)}
-                  className="w-full bg-black/60 border border-white/10 rounded-xl p-2.5 text-xs font-racing font-bold text-white focus:outline-none focus:border-amber-700/50"
+                  className="font-racing"
+                  aria-label="Predicted third place"
                 >
-                  {DRIVERS.map(d => (
-                    <option key={d.id} value={d.id}>{d.name} (#{d.number} - {d.team})</option>
+                  {DRIVERS.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name} (#{d.number} - {d.team})
+                    </option>
                   ))}
-                </select>
-                <div className="text-[10px] text-gray-500">Pick 3rd place finisher</div>
+                </Select>
+                <div className="apx-muted" style={{ fontSize: '0.7rem' }}>Pick 3rd place finisher</div>
               </div>
             </div>
 
-            {/* Bonus Polesitter & Fastest Lap */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-2">
-                <div className="flex items-center justify-between text-xs font-racing font-bold text-purple-400">
-                  <span>POLE POSITION (SATURDAY)</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20">10 PTS</span>
+            <div className="apx-grid apx-grid--2">
+              <div className="apx-podium-slot">
+                <div className="apx-between">
+                  <span className="font-racing" style={{ fontSize: '0.75rem', fontWeight: 700, color: '#c4b5fd' }}>
+                    POLE POSITION (SATURDAY)
+                  </span>
+                  <Badge variant="purple">10 PTS</Badge>
                 </div>
-                <select
+                <Select
                   disabled={selectedRace.status === 'completed'}
                   value={poleSitterId}
                   onChange={(e) => setPoleSitterId(e.target.value)}
-                  className="w-full bg-black/60 border border-white/10 rounded-xl p-2.5 text-xs font-racing font-bold text-white focus:outline-none focus:border-purple-500/50"
+                  className="font-racing"
+                  aria-label="Predicted pole sitter"
                 >
-                  {DRIVERS.map(d => (
-                    <option key={d.id} value={d.id}>{d.name} (#{d.number} - {d.team})</option>
+                  {DRIVERS.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name} (#{d.number} - {d.team})
+                    </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
-              <div className="p-4 rounded-2xl bg-black/30 border border-white/10 space-y-2">
-                <div className="flex items-center justify-between text-xs font-racing font-bold text-cyan-400">
-                  <span>FASTEST LAP OF RACE</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20">10 PTS</span>
+              <div className="apx-podium-slot">
+                <div className="apx-between">
+                  <span className="font-racing" style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent-cyan)' }}>
+                    FASTEST LAP OF RACE
+                  </span>
+                  <Badge variant="cyan">10 PTS</Badge>
                 </div>
-                <select
+                <Select
                   disabled={selectedRace.status === 'completed'}
                   value={fastestLapId}
                   onChange={(e) => setFastestLapId(e.target.value)}
-                  className="w-full bg-black/60 border border-white/10 rounded-xl p-2.5 text-xs font-racing font-bold text-white focus:outline-none focus:border-cyan-500/50"
+                  className="font-racing"
+                  aria-label="Predicted fastest lap driver"
                 >
-                  {DRIVERS.map(d => (
-                    <option key={d.id} value={d.id}>{d.name} (#{d.number} - {d.team})</option>
+                  {DRIVERS.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name} (#{d.number} - {d.team})
+                    </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
 
-            {/* Submission Button */}
             {selectedRace.status !== 'completed' ? (
-              <button
-                type="submit"
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-blue-600 hover:from-red-500 hover:to-blue-500 text-white font-racing font-bold text-xs tracking-wider shadow-lg shadow-red-950/40 transition-all hover:scale-[1.01]"
-              >
-                SUBMIT PREDICTION TO THE PADDOCK
-              </button>
+              <Button type="submit" variant="primary" size="lg" fullWidth>
+                Submit Prediction to the Paddock
+              </Button>
             ) : (
-              <div className="p-3 bg-blue-950/20 border border-blue-500/30 rounded-xl text-xs text-blue-300 text-center font-telemetry">
-                ROUND COMPLETE • OFFICIAL RACE RESULT LOCKED AND SCORED
+              <div className="apx-alert apx-alert--info" style={{ justifyContent: 'center' }}>
+                <span className="font-telemetry">ROUND COMPLETE • OFFICIAL RACE RESULT LOCKED AND SCORED</span>
               </div>
             )}
           </form>
-        </div>
+        </Card>
 
-        {/* Right: Verified Official Results & Scoring Breakdown (1 Col) */}
-        <div className="glass-panel rounded-3xl p-6 border border-white/10 space-y-5">
-          <div className="flex items-center space-x-2 text-xs font-racing font-bold text-gray-300 uppercase tracking-wider">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>OFFICIAL RACE TELEMETRY</span>
+        <Card className="apx-stack-md">
+          <div className="apx-kicker" style={{ color: 'var(--text-secondary)' }}>
+            <ShieldCheck size={16} style={{ color: 'var(--accent-emerald)' }} />
+            <span>Official Race Telemetry</span>
           </div>
 
           {verifiedResult ? (
-            <div className="space-y-4">
-              <div className="p-3 bg-emerald-950/20 border border-emerald-500/30 rounded-xl text-xs text-emerald-300 space-y-1">
-                <div className="font-bold">Verified Results Available</div>
-                <div className="text-[11px] text-gray-400">{verifiedResult.officialNotes}</div>
+            <div className="apx-stack-md">
+              <div className="apx-alert apx-alert--success" style={{ flexDirection: 'column', gap: '4px' }}>
+                <strong>Verified Results Available</strong>
+                <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>{verifiedResult.officialNotes}</span>
               </div>
 
-              {/* Actual Podium */}
-              <div className="space-y-2 text-xs">
-                <div className="flex justify-between items-center p-2 rounded-lg bg-black/30 border border-white/5">
-                  <span className="text-yellow-400 font-bold">1st Place:</span>
-                  <span className="text-white font-semibold">{getDriverById(verifiedResult.winnerId).name}</span>
-                </div>
-                <div className="flex justify-between items-center p-2 rounded-lg bg-black/30 border border-white/5">
-                  <span className="text-slate-300 font-bold">2nd Place:</span>
-                  <span className="text-white font-semibold">{getDriverById(verifiedResult.secondId).name}</span>
-                </div>
-                <div className="flex justify-between items-center p-2 rounded-lg bg-black/30 border border-white/5">
-                  <span className="text-amber-500 font-bold">3rd Place:</span>
-                  <span className="text-white font-semibold">{getDriverById(verifiedResult.thirdId).name}</span>
-                </div>
-                <div className="flex justify-between items-center p-2 rounded-lg bg-black/30 border border-white/5">
-                  <span className="text-purple-400 font-bold">Pole Position:</span>
-                  <span className="text-white font-semibold">{getDriverById(verifiedResult.poleSitterId).name}</span>
-                </div>
-                <div className="flex justify-between items-center p-2 rounded-lg bg-black/30 border border-white/5">
-                  <span className="text-cyan-400 font-bold">Fastest Lap:</span>
-                  <span className="text-white font-semibold">{getDriverById(verifiedResult.fastestLapId).name}</span>
-                </div>
+              <div className="apx-stack-sm">
+                {[
+                  { label: '1st Place', val: getDriverById(verifiedResult.winnerId).name, color: '#fbbf24' },
+                  { label: '2nd Place', val: getDriverById(verifiedResult.secondId).name, color: '#cbd5e1' },
+                  { label: '3rd Place', val: getDriverById(verifiedResult.thirdId).name, color: '#f59e0b' },
+                  { label: 'Pole Position', val: getDriverById(verifiedResult.poleSitterId).name, color: '#c4b5fd' },
+                  { label: 'Fastest Lap', val: getDriverById(verifiedResult.fastestLapId).name, color: 'var(--accent-cyan)' }
+                ].map((item) => (
+                  <div key={item.label} className="apx-inset apx-between" style={{ padding: '10px 14px', fontSize: '0.8rem' }}>
+                    <span style={{ color: item.color, fontWeight: 700 }}>{item.label}</span>
+                    <span style={{ color: '#fff', fontWeight: 600 }}>{item.val}</span>
+                  </div>
+                ))}
               </div>
 
-              {/* User Score Breakdown for this race */}
               {predictions[selectedRoundId] && (
-                <div className="p-4 bg-black/40 rounded-2xl border border-white/10 space-y-2">
-                  <div className="text-xs font-racing font-bold text-gray-400">YOUR SCORE BREAKDOWN</div>
+                <div className="apx-inset apx-stack-sm">
+                  <div className="apx-metric-label">Your Score Breakdown</div>
                   {(() => {
                     const score = calculatePredictionScore(predictions[selectedRoundId], verifiedResult);
                     return (
-                      <div className="space-y-1 text-xs">
-                        <div className="text-2xl font-racing font-bold text-yellow-400">
-                          {score.totalPoints} <span className="text-xs text-gray-400">POINTS EARNED</span>
+                      <div className="apx-stack-sm">
+                        <div className="apx-metric-value" style={{ color: '#fbbf24' }}>
+                          {score.totalPoints}{' '}
+                          <span className="apx-muted">POINTS EARNED</span>
                         </div>
-                        <div className="text-[11px] text-gray-400 space-y-0.5 pt-1">
+                        <div className="apx-muted" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                           <div>Winner: +{score.breakdown.winnerPoints} pts</div>
-                          <div>Podium accuracy: +{score.breakdown.secondPoints + score.breakdown.thirdPoints + score.breakdown.misplacedPoints} pts</div>
-                          <div>Pole: +{score.breakdown.polePoints} pts | Fastest Lap: +{score.breakdown.fastestLapPoints} pts</div>
+                          <div>
+                            Podium accuracy: +{score.breakdown.secondPoints + score.breakdown.thirdPoints + score.breakdown.misplacedPoints} pts
+                          </div>
+                          <div>
+                            Pole: +{score.breakdown.polePoints} pts | Fastest Lap: +{score.breakdown.fastestLapPoints} pts
+                          </div>
                         </div>
                       </div>
                     );
@@ -401,31 +389,28 @@ export default function Challenges() {
               )}
             </div>
           ) : (
-            <div className="p-6 rounded-2xl bg-black/30 border border-white/5 text-center space-y-3">
-              <Clock className="w-8 h-8 text-gray-500 mx-auto animate-pulse" />
-              <div className="font-racing font-bold text-sm text-gray-300">
+            <div className="apx-inset apx-stack-sm" style={{ textAlign: 'center', padding: '24px 16px', alignItems: 'center' }}>
+              <Clock size={28} style={{ color: 'var(--text-muted)' }} />
+              <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
                 Awaiting Official Results
               </div>
-              <p className="text-xs text-gray-500 leading-relaxed">
+              <p className="apx-muted" style={{ lineHeight: 1.55 }}>
                 Scores are not invented. Once verified FIA race classification is logged, points will be calculated automatically.
               </p>
             </div>
           )}
 
-          {/* Official Scoring Rules Reference */}
-          <div className="p-4 rounded-2xl bg-black/30 border border-white/5 space-y-2 text-xs">
-            <div className="font-racing font-bold text-gray-400 uppercase tracking-wider">
-              Scoring System
-            </div>
-            <ul className="space-y-1 text-[11px] text-gray-400">
-              <li>• Exact Winner: <span className="text-white font-bold">25 pts</span></li>
-              <li>• Exact 2nd: <span className="text-white font-bold">15 pts</span> | Exact 3rd: <span className="text-white font-bold">10 pts</span></li>
-              <li>• Misplaced Podium: <span className="text-white font-bold">5 pts/driver</span></li>
-              <li>• Correct Pole Sitter: <span className="text-white font-bold">10 pts</span></li>
-              <li>• Correct Fastest Lap: <span className="text-white font-bold">10 pts</span></li>
+          <div className="apx-inset apx-stack-sm">
+            <div className="apx-kicker" style={{ color: 'var(--text-secondary)' }}>Scoring System</div>
+            <ul className="apx-muted" style={{ listStyle: 'none', lineHeight: 1.7 }}>
+              <li>• Exact Winner: <strong style={{ color: '#fff' }}>25 pts</strong></li>
+              <li>• Exact 2nd: <strong style={{ color: '#fff' }}>15 pts</strong> | Exact 3rd: <strong style={{ color: '#fff' }}>10 pts</strong></li>
+              <li>• Misplaced Podium: <strong style={{ color: '#fff' }}>5 pts/driver</strong></li>
+              <li>• Correct Pole Sitter: <strong style={{ color: '#fff' }}>10 pts</strong></li>
+              <li>• Correct Fastest Lap: <strong style={{ color: '#fff' }}>10 pts</strong></li>
             </ul>
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );

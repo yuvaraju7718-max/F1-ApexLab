@@ -3,7 +3,6 @@ import { calculateSeasonStats } from './predictionService';
 
 export const evaluateAchievements = () => {
   const cars = storageService.getSavedCars();
-  const helmets = storageService.getSavedHelmets();
   const predictions = storageService.getPredictions();
   const quizScores = storageService.get('quizScores', {});
   const exploredCircuits = storageService.get('exploredCircuits', []);
@@ -23,10 +22,7 @@ export const evaluateAchievements = () => {
   // 1. Car Studio
   check('first_custom_car', cars.length > 0);
 
-  // 2. Helmet Designer
-  check('first_helmet', helmets.length > 0);
-
-  // 3. First Prediction
+  // 2. First Prediction
   check('first_prediction', Object.keys(predictions).length > 0);
 
   // 4. First Correct Winner

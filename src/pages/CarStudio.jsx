@@ -1,29 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Palette, 
-  RotateCcw, 
-  Save, 
-  Copy, 
-  Download, 
-  Upload, 
-  Undo, 
-  Redo, 
-  Check, 
-  Gauge, 
-  Sparkles,
+import {
+  RotateCcw,
+  Save,
+  Download,
+  Upload,
+  Undo,
+  Redo,
+  Check,
   Info,
-  Car,
-  Layers,
-  Heart,
-  Sliders,
-  ChevronRight
+  Car
 } from 'lucide-react';
 import CarViewer from '../components/CarViewer';
-import { DESIGN_PRESETS, getPresetById } from '../data/designPresets';
+import { DESIGN_PRESETS } from '../data/designPresets';
 import { storageService } from '../services/storageService';
 import { evaluateAchievements } from '../services/achievementService';
 import { f1Audio } from '../utils/audio';
 import confetti from 'canvas-confetti';
+import { PageHeader } from '../components/ui/PageHeader';
+import { Button, IconButton } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { Input, ColorField } from '../components/ui/FormControls';
 
 const COMPONENT_CATEGORIES = [
   { id: 'chassis', label: 'Body & Monocoque' },
@@ -46,7 +42,7 @@ export default function CarStudio({ initialPreset = null }) {
   const [history, setHistory] = useState([carConfig]);
   const [historyIndex, setHistoryIndex] = useState(0);
   const [saveSuccess, setSaveSuccess] = useState(false);
-  const [isFavorite, setIsFavorite] = useState(false);
+  const [isFavorite] = useState(false);
 
   useEffect(() => {
     if (initialPreset) {
@@ -108,7 +104,7 @@ export default function CarStudio({ initialPreset = null }) {
         particleCount: 50,
         spread: 60,
         origin: { y: 0.8 },
-        colors: ['#ef4444', '#3b82f6', '#f59e0b']
+        colors: ['#e10600', '#00d2be', '#f59e0b']
       });
     } catch {
       // safe fallback
@@ -142,25 +138,25 @@ export default function CarStudio({ initialPreset = null }) {
         } else {
           alert('Invalid car configuration file.');
         }
-      } catch (err) {
+      } catch {
         alert('Could not parse JSON file.');
       }
     };
     reader.readAsText(file);
   };
 
-  // Educational Aerodynamic Calculations
   const calculateEngineeringAttributes = () => {
     const wing = carConfig.aeroConfig?.wingAngle || 'medium';
     const sidepod = carConfig.aeroConfig?.sidepodStyle || 'undercut';
     const floor = carConfig.aeroConfig?.floorVenturi || 'ground-effect-max';
 
-    let downforceKg = wing === 'high' ? 1480 : wing === 'low' ? 1040 : 1260;
-    let dragCd = wing === 'high' ? 0.78 : wing === 'low' ? 0.59 : 0.68;
-    let coolingEfficiency = sidepod === 'undercut' ? 94 : sidepod === 'slim' ? 86 : 98;
-    let stabilityRating = wing === 'high' ? 95 : wing === 'low' ? 82 : 89;
-    let corneringBalance = floor === 'ground-effect-max' ? 51.5 : 49.0;
-    let tyreDegradationFactor = wing === 'high' ? 'Low Thermal Sliding' : wing === 'low' ? 'Moderate High-Speed Wear' : 'Balanced Wear';
+    const downforceKg = wing === 'high' ? 1480 : wing === 'low' ? 1040 : 1260;
+    const dragCd = wing === 'high' ? 0.78 : wing === 'low' ? 0.59 : 0.68;
+    const coolingEfficiency = sidepod === 'undercut' ? 94 : sidepod === 'slim' ? 86 : 98;
+    const stabilityRating = wing === 'high' ? 95 : wing === 'low' ? 82 : 89;
+    const corneringBalance = floor === 'ground-effect-max' ? 51.5 : 49.0;
+    const tyreDegradationFactor =
+      wing === 'high' ? 'Low Thermal Sliding' : wing === 'low' ? 'Moderate High-Speed Wear' : 'Balanced Wear';
 
     return {
       downforceKg,
@@ -175,151 +171,132 @@ export default function CarStudio({ initialPreset = null }) {
   const aeroStats = calculateEngineeringAttributes();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Top Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2 text-xs font-telemetry text-red-500 mb-1">
-            <Car className="w-4 h-4" />
-            <span>INTERACTIVE 3D AERODYNAMICS STUDIO</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-racing font-black text-white tracking-wide">
-            CAR STUDIO
-          </h1>
-          <p className="text-xs text-gray-400">
-            Configure ground-effect aerodynamic surfaces, liveries, and materials in real-time 3D.
-          </p>
-        </div>
+    <div className="apx-page apx-fade-in">
+      <PageHeader
+        kicker="Interactive 3D Aerodynamics Studio"
+        icon={Car}
+        title="CAR STUDIO"
+        subtitle="Configure ground-effect aerodynamic surfaces, liveries, and materials in real-time 3D."
+        actions={
+          <>
+            <div className="apx-segmented">
+              <IconButton
+                onClick={handleUndo}
+                disabled={historyIndex <= 0}
+                title="Undo change"
+                aria-label="Undo change"
+              >
+                <Undo size={16} />
+              </IconButton>
+              <IconButton
+                onClick={handleRedo}
+                disabled={historyIndex >= history.length - 1}
+                title="Redo change"
+                aria-label="Redo change"
+              >
+                <Redo size={16} />
+              </IconButton>
+              <IconButton
+                onClick={() => {
+                  f1Audio.playClick();
+                  setCarConfig({ ...DESIGN_PRESETS[0] });
+                }}
+                title="Reset configuration"
+                aria-label="Reset configuration"
+              >
+                <RotateCcw size={16} />
+              </IconButton>
+            </div>
 
-        {/* Action Controls Header */}
-        <div className="flex items-center flex-wrap gap-2">
-          {/* Undo / Redo */}
-          <div className="flex items-center p-1 bg-black/40 border border-white/10 rounded-xl">
-            <button
-              onClick={handleUndo}
-              disabled={historyIndex <= 0}
-              title="Undo change"
-              className="p-2 rounded-lg text-gray-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors"
-            >
-              <Undo className="w-4 h-4" />
-            </button>
-            <button
-              onClick={handleRedo}
-              disabled={historyIndex >= history.length - 1}
-              title="Redo change"
-              className="p-2 rounded-lg text-gray-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors"
-            >
-              <Redo className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => {
-                f1Audio.playClick();
-                setCarConfig({ ...DESIGN_PRESETS[0] });
-              }}
-              title="Reset configuration"
-              className="p-2 rounded-lg text-gray-400 hover:text-white transition-colors"
-            >
-              <RotateCcw className="w-4 h-4" />
-            </button>
-          </div>
+            <Button variant="secondary" size="sm" onClick={handleExportJson} title="Export JSON Configuration">
+              <Download size={14} />
+              <span>Export</span>
+            </Button>
 
-          {/* JSON Export / Import */}
-          <button
-            onClick={handleExportJson}
-            title="Export JSON Configuration"
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-gray-300 font-medium transition-colors"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Export</span>
-          </button>
+            <label className="apx-btn apx-btn--secondary apx-btn--sm" style={{ cursor: 'pointer' }}>
+              <Upload size={14} />
+              <span>Import</span>
+              <input
+                type="file"
+                accept=".json"
+                onChange={handleImportJson}
+                className="apx-file-input-hidden"
+              />
+            </label>
 
-          <label className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-gray-300 font-medium cursor-pointer transition-colors">
-            <Upload className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Import</span>
-            <input
-              type="file"
-              accept=".json"
-              onChange={handleImportJson}
-              className="hidden"
-            />
-          </label>
+            <Button variant="primary" onClick={handleSave}>
+              {saveSuccess ? <Check size={15} /> : <Save size={15} />}
+              <span>{saveSuccess ? 'Saved to Garage' : 'Save Build'}</span>
+            </Button>
+          </>
+        }
+      />
 
-          {/* Save Button */}
-          <button
-            onClick={handleSave}
-            className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-racing font-bold text-xs tracking-wider shadow-lg shadow-red-950/40 transition-all hover:scale-105"
-          >
-            {saveSuccess ? <Check className="w-4 h-4 text-white" /> : <Save className="w-4 h-4" />}
-            <span>{saveSuccess ? 'SAVED TO GARAGE' : 'SAVE BUILD'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Main 3D Viewport - Spacious, Open Stage */}
-      <div className="w-full h-[480px] sm:h-[560px] lg:h-[620px] rounded-3xl overflow-hidden shadow-2xl border border-white/10 relative">
-        <CarViewer 
-          carConfig={carConfig} 
+      {/* Main 3D Viewport */}
+      <div className="apx-stage">
+        <CarViewer
+          carConfig={carConfig}
           onExportPng={() => {
             evaluateAchievements();
-          }} 
+          }}
         />
       </div>
 
-      {/* Preset Livery Inspirations Carousel */}
-      <div className="glass-panel p-6 rounded-3xl border border-white/10 space-y-4">
-        <div className="flex items-center justify-between">
+      {/* Preset Livery Inspirations */}
+      <Card className="apx-stack-md">
+        <div className="apx-between">
           <div>
-            <h3 className="text-sm font-racing font-bold text-white tracking-wider">
-              LIVERY INSPIRATIONS
-            </h3>
-            <p className="text-xs text-gray-400">Select any official 2026 fan-inspired concept</p>
+            <h2 className="apx-section-title">Livery Inspirations</h2>
+            <p className="apx-muted" style={{ marginTop: 2 }}>
+              Select any official 2026 fan-inspired concept
+            </p>
           </div>
-          <span className="text-xs text-gray-500 font-mono">12 PRESETS</span>
+          <span className="font-mono apx-muted">{presets.length} PRESETS</span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+        <div className="apx-grid apx-grid--6">
           {presets.map((preset) => {
             const isSelected = selectedPresetId === preset.id;
             return (
               <button
                 key={preset.id}
+                type="button"
                 onClick={() => applyPreset(preset)}
-                className={`p-3 rounded-2xl text-left border transition-all ${
-                  isSelected 
-                    ? 'bg-red-600/20 border-red-500 text-white shadow-lg shadow-red-950/30' 
-                    : 'bg-black/30 border-white/5 text-gray-400 hover:text-white hover:bg-white/5'
-                }`}
+                className={`apx-preset-btn ${isSelected ? 'apx-preset-btn--active' : ''}`.trim()}
               >
-                <div className="flex items-center space-x-1.5 mb-2">
-                  <span className="w-3 h-3 rounded-full border border-white/20" style={{ background: preset.bodyColor }} />
-                  <span className="w-3 h-3 rounded-full border border-white/20" style={{ background: preset.frontWingColor }} />
-                  <span className="w-3 h-3 rounded-full border border-white/20" style={{ background: preset.wheelRimColor }} />
+                <div className="apx-swatch-row">
+                  <span className="apx-swatch-dot" style={{ background: preset.bodyColor }} />
+                  <span className="apx-swatch-dot" style={{ background: preset.frontWingColor }} />
+                  <span className="apx-swatch-dot" style={{ background: preset.wheelRimColor }} />
                 </div>
-                <div className="font-racing font-bold text-xs text-white line-clamp-1">
+                <div className="font-racing apx-clamp-1" style={{ fontSize: '0.75rem', fontWeight: 700, color: '#fff' }}>
                   {preset.name.split(':')[0]}
                 </div>
-                <div className="text-[10px] text-gray-500 capitalize">{preset.paintFinish} Finish</div>
+                <div className="apx-muted" style={{ textTransform: 'capitalize', fontSize: '0.68rem' }}>
+                  {preset.paintFinish} Finish
+                </div>
               </button>
             );
           })}
         </div>
-      </div>
+      </Card>
 
       {/* Customization Workspace */}
-      <div className="glass-panel p-6 rounded-3xl border border-white/10 space-y-6">
-        {/* Category Tabs */}
-        <div className="flex space-x-2 overflow-x-auto pb-2 border-b border-white/10">
+      <Card className="apx-stack-lg">
+        <div className="apx-tabs" role="tablist">
           {COMPONENT_CATEGORIES.map((cat) => {
             const isActive = activeCategory === cat.id;
             return (
               <button
                 key={cat.id}
-                onClick={() => { f1Audio.playClick(); setActiveCategory(cat.id); }}
-                className={`px-4 py-2.5 rounded-xl text-xs font-racing font-bold tracking-wider shrink-0 transition-colors ${
-                  isActive 
-                    ? 'bg-red-600 text-white shadow-md shadow-red-950/40' 
-                    : 'bg-black/30 border border-white/5 text-gray-400 hover:text-white hover:bg-white/5'
-                }`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => {
+                  f1Audio.playClick();
+                  setActiveCategory(cat.id);
+                }}
+                className={`apx-tab ${isActive ? 'apx-tab--active' : ''}`.trim()}
               >
                 {cat.label}
               </button>
@@ -327,187 +304,101 @@ export default function CarStudio({ initialPreset = null }) {
           })}
         </div>
 
-        {/* Tab 1: Chassis & Monocoque */}
         {activeCategory === 'chassis' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fadeIn">
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Monocoque Body Color</label>
-              <div className="flex items-center space-x-3">
-                <input
-                  type="color"
-                  value={carConfig.bodyColor || '#10223d'}
-                  onChange={(e) => updateCar({ bodyColor: e.target.value })}
-                  className="w-12 h-12 rounded-xl border border-white/20 cursor-pointer bg-transparent"
-                />
-                <input
-                  type="text"
-                  value={carConfig.bodyColor || '#10223d'}
-                  onChange={(e) => updateCar({ bodyColor: e.target.value })}
-                  className="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono"
-                />
-              </div>
-              <p className="text-[11px] text-gray-500">Main chassis survival cell paint coating.</p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Nose Cone Tip Color</label>
-              <div className="flex items-center space-x-3">
-                <input
-                  type="color"
-                  value={carConfig.noseColor || carConfig.bodyColor || '#10223d'}
-                  onChange={(e) => updateCar({ noseColor: e.target.value })}
-                  className="w-12 h-12 rounded-xl border border-white/20 cursor-pointer bg-transparent"
-                />
-                <input
-                  type="text"
-                  value={carConfig.noseColor || carConfig.bodyColor || '#10223d'}
-                  onChange={(e) => updateCar({ noseColor: e.target.value })}
-                  className="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono"
-                />
-              </div>
-              <p className="text-[11px] text-gray-500">Crash structure & front impact zone.</p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Paint Finish Texture</label>
-              <div className="grid grid-cols-2 gap-2">
+          <div className="apx-grid apx-grid--3 apx-fade-in">
+            <ColorField
+              label="Monocoque Body Color"
+              hint="Main chassis survival cell paint coating."
+              value={carConfig.bodyColor || '#10223d'}
+              onChange={(val) => updateCar({ bodyColor: val })}
+            />
+            <ColorField
+              label="Nose Cone Tip Color"
+              hint="Crash structure & front impact zone."
+              value={carConfig.noseColor || carConfig.bodyColor || '#10223d'}
+              onChange={(val) => updateCar({ noseColor: val })}
+            />
+            <div className="apx-inset apx-stack-sm">
+              <label className="apx-label">Paint Finish Texture</label>
+              <div className="apx-choice-grid apx-choice-grid--2">
                 {['matte', 'gloss', 'metallic', 'carbon'].map((finish) => (
                   <button
                     key={finish}
+                    type="button"
                     onClick={() => updateCar({ paintFinish: finish })}
-                    className={`py-2 px-3 rounded-xl text-xs font-semibold capitalize border transition-all ${
-                      carConfig.paintFinish === finish
-                        ? 'bg-red-600 border-red-500 text-white font-bold'
-                        : 'bg-black/40 border-white/10 text-gray-400 hover:text-white'
-                    }`}
+                    className={`apx-choice-btn ${carConfig.paintFinish === finish ? 'apx-choice-btn--active' : ''}`.trim()}
                   >
                     {finish}
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] text-gray-500">Affects specular reflection and roughness.</p>
+              <p className="apx-muted">Affects specular reflection and roughness.</p>
             </div>
           </div>
         )}
 
-        {/* Tab 2: Wings & Aero */}
         {activeCategory === 'aero' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fadeIn">
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Front Wing Color</label>
-              <div className="flex items-center space-x-3">
-                <input
-                  type="color"
-                  value={carConfig.frontWingColor || '#ea1d2d'}
-                  onChange={(e) => updateCar({ frontWingColor: e.target.value })}
-                  className="w-12 h-12 rounded-xl border border-white/20 cursor-pointer bg-transparent"
-                />
-                <input
-                  type="text"
-                  value={carConfig.frontWingColor || '#ea1d2d'}
-                  onChange={(e) => updateCar({ frontWingColor: e.target.value })}
-                  className="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono"
-                />
-              </div>
-              <p className="text-[11px] text-gray-500">Front mainplane and cascade flaps.</p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Rear Wing & DRS Flap Color</label>
-              <div className="flex items-center space-x-3">
-                <input
-                  type="color"
-                  value={carConfig.rearWingColor || '#ea1d2d'}
-                  onChange={(e) => updateCar({ rearWingColor: e.target.value })}
-                  className="w-12 h-12 rounded-xl border border-white/20 cursor-pointer bg-transparent"
-                />
-                <input
-                  type="text"
-                  value={carConfig.rearWingColor || '#ea1d2d'}
-                  onChange={(e) => updateCar({ rearWingColor: e.target.value })}
-                  className="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono"
-                />
-              </div>
-              <p className="text-[11px] text-gray-500">High downforce rear foil and endplates.</p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Aerodynamic Downforce Trim</label>
-              <div className="grid grid-cols-3 gap-2">
+          <div className="apx-grid apx-grid--3 apx-fade-in">
+            <ColorField
+              label="Front Wing Color"
+              hint="Front mainplane and cascade flaps."
+              value={carConfig.frontWingColor || '#ea1d2d'}
+              onChange={(val) => updateCar({ frontWingColor: val })}
+            />
+            <ColorField
+              label="Rear Wing & DRS Flap Color"
+              hint="High downforce rear foil and endplates."
+              value={carConfig.rearWingColor || '#ea1d2d'}
+              onChange={(val) => updateCar({ rearWingColor: val })}
+            />
+            <div className="apx-inset apx-stack-sm">
+              <label className="apx-label">Aerodynamic Downforce Trim</label>
+              <div className="apx-choice-grid apx-choice-grid--3">
                 {['low', 'medium', 'high'].map((angle) => (
                   <button
                     key={angle}
-                    onClick={() => updateCar({
-                      aeroConfig: { ...carConfig.aeroConfig, wingAngle: angle }
-                    })}
-                    className={`py-2 px-2 rounded-xl text-xs font-semibold capitalize border transition-all ${
-                      carConfig.aeroConfig?.wingAngle === angle
-                        ? 'bg-red-600 border-red-500 text-white font-bold'
-                        : 'bg-black/40 border-white/10 text-gray-400 hover:text-white'
-                    }`}
+                    type="button"
+                    onClick={() =>
+                      updateCar({
+                        aeroConfig: { ...carConfig.aeroConfig, wingAngle: angle }
+                      })
+                    }
+                    className={`apx-choice-btn ${carConfig.aeroConfig?.wingAngle === angle ? 'apx-choice-btn--active' : ''}`.trim()}
                   >
                     {angle} AoA
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] text-gray-500">Adjusts angle-of-attack for low drag or maximum grip.</p>
+              <p className="apx-muted">Adjusts angle-of-attack for low drag or maximum grip.</p>
             </div>
           </div>
         )}
 
-        {/* Tab 3: Sidepods & Halo */}
         {activeCategory === 'sidepods' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fadeIn">
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Sidepods Radiator Body Color</label>
-              <div className="flex items-center space-x-3">
-                <input
-                  type="color"
-                  value={carConfig.sidepodsColor || '#0a172a'}
-                  onChange={(e) => updateCar({ sidepodsColor: e.target.value })}
-                  className="w-12 h-12 rounded-xl border border-white/20 cursor-pointer bg-transparent"
-                />
-                <input
-                  type="text"
-                  value={carConfig.sidepodsColor || '#0a172a'}
-                  onChange={(e) => updateCar({ sidepodsColor: e.target.value })}
-                  className="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono"
-                />
-              </div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Halo Titanium Structure Color</label>
-              <div className="flex items-center space-x-3">
-                <input
-                  type="color"
-                  value={carConfig.haloColor || '#ea1d2d'}
-                  onChange={(e) => updateCar({ haloColor: e.target.value })}
-                  className="w-12 h-12 rounded-xl border border-white/20 cursor-pointer bg-transparent"
-                />
-                <input
-                  type="text"
-                  value={carConfig.haloColor || '#ea1d2d'}
-                  onChange={(e) => updateCar({ haloColor: e.target.value })}
-                  className="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono"
-                />
-              </div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Sidepod Aerodynamic Architecture</label>
-              <div className="grid grid-cols-3 gap-2">
+          <div className="apx-grid apx-grid--3 apx-fade-in">
+            <ColorField
+              label="Sidepods Radiator Body Color"
+              value={carConfig.sidepodsColor || '#0a172a'}
+              onChange={(val) => updateCar({ sidepodsColor: val })}
+            />
+            <ColorField
+              label="Halo Titanium Structure Color"
+              value={carConfig.haloColor || '#ea1d2d'}
+              onChange={(val) => updateCar({ haloColor: val })}
+            />
+            <div className="apx-inset apx-stack-sm">
+              <label className="apx-label">Sidepod Aerodynamic Architecture</label>
+              <div className="apx-choice-grid apx-choice-grid--3">
                 {['undercut', 'downwash', 'slim'].map((style) => (
                   <button
                     key={style}
-                    onClick={() => updateCar({
-                      aeroConfig: { ...carConfig.aeroConfig, sidepodStyle: style }
-                    })}
-                    className={`py-2 px-2 rounded-xl text-xs font-semibold capitalize border transition-all ${
-                      carConfig.aeroConfig?.sidepodStyle === style
-                        ? 'bg-red-600 border-red-500 text-white font-bold'
-                        : 'bg-black/40 border-white/10 text-gray-400 hover:text-white'
-                    }`}
+                    type="button"
+                    onClick={() =>
+                      updateCar({
+                        aeroConfig: { ...carConfig.aeroConfig, sidepodStyle: style }
+                      })
+                    }
+                    className={`apx-choice-btn ${carConfig.aeroConfig?.sidepodStyle === style ? 'apx-choice-btn--active' : ''}`.trim()}
                   >
                     {style}
                   </button>
@@ -517,85 +408,55 @@ export default function CarStudio({ initialPreset = null }) {
           </div>
         )}
 
-        {/* Tab 4: Wheels & Calipers */}
         {activeCategory === 'wheels' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fadeIn">
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Wheel Rim & Aero Cover Tint</label>
-              <div className="flex items-center space-x-3">
-                <input
-                  type="color"
-                  value={carConfig.wheelRimColor || '#fcd800'}
-                  onChange={(e) => updateCar({ wheelRimColor: e.target.value })}
-                  className="w-12 h-12 rounded-xl border border-white/20 cursor-pointer bg-transparent"
-                />
-                <input
-                  type="text"
-                  value={carConfig.wheelRimColor || '#fcd800'}
-                  onChange={(e) => updateCar({ wheelRimColor: e.target.value })}
-                  className="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono"
-                />
-              </div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Brembo Brake Calipers Color</label>
-              <div className="flex items-center space-x-3">
-                <input
-                  type="color"
-                  value={carConfig.brakeColor || '#ea1d2d'}
-                  onChange={(e) => updateCar({ brakeColor: e.target.value })}
-                  className="w-12 h-12 rounded-xl border border-white/20 cursor-pointer bg-transparent"
-                />
-                <input
-                  type="text"
-                  value={carConfig.brakeColor || '#ea1d2d'}
-                  onChange={(e) => updateCar({ brakeColor: e.target.value })}
-                  className="flex-1 bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono"
-                />
-              </div>
-            </div>
+          <div className="apx-grid apx-grid--2 apx-fade-in">
+            <ColorField
+              label="Wheel Rim & Aero Cover Tint"
+              value={carConfig.wheelRimColor || '#fcd800'}
+              onChange={(val) => updateCar({ wheelRimColor: val })}
+            />
+            <ColorField
+              label="Brembo Brake Calipers Color"
+              value={carConfig.brakeColor || '#ea1d2d'}
+              onChange={(val) => updateCar({ brakeColor: val })}
+            />
           </div>
         )}
 
-        {/* Tab 5: Identity & Numbers */}
         {activeCategory === 'identity' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fadeIn">
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Chassis Designation Name</label>
-              <input
+          <div className="apx-grid apx-grid--3 apx-fade-in">
+            <div className="apx-inset">
+              <Input
+                label="Chassis Designation Name"
                 type="text"
                 value={carConfig.customName || 'APX-2026'}
                 onChange={(e) => updateCar({ customName: e.target.value })}
-                className="w-full bg-black/60 border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white font-racing font-bold"
+                className="font-racing"
                 placeholder="e.g. APX-RB26"
               />
             </div>
 
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Driver Racing Number</label>
-              <input
+            <div className="apx-inset">
+              <Input
+                label="Driver Racing Number"
                 type="number"
                 min="1"
                 max="99"
                 value={carConfig.driverNumber ?? 1}
-                onChange={(e) => updateCar({ driverNumber: parseInt(e.target.value) || 1 })}
-                className="w-full bg-black/60 border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white font-mono font-bold"
+                onChange={(e) => updateCar({ driverNumber: parseInt(e.target.value, 10) || 1 })}
+                className="font-mono"
               />
             </div>
 
-            <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-3">
-              <label className="text-xs font-semibold text-gray-300 block">Livery Graphic Stripes Pattern</label>
-              <div className="grid grid-cols-2 gap-2">
+            <div className="apx-inset apx-stack-sm">
+              <label className="apx-label">Livery Graphic Stripes Pattern</label>
+              <div className="apx-choice-grid apx-choice-grid--2">
                 {['bull-horns', 'arrows', 'classic-stripes', 'modern-split'].map((pattern) => (
                   <button
                     key={pattern}
+                    type="button"
                     onClick={() => updateCar({ stripeStyle: pattern })}
-                    className={`py-2 px-2 rounded-xl text-[11px] capitalize border transition-all ${
-                      carConfig.stripeStyle === pattern
-                        ? 'bg-red-600 border-red-500 text-white font-bold'
-                        : 'bg-black/40 border-white/10 text-gray-400 hover:text-white'
-                    }`}
+                    className={`apx-choice-btn ${carConfig.stripeStyle === pattern ? 'apx-choice-btn--active' : ''}`.trim()}
                   >
                     {pattern.replace('-', ' ')}
                   </button>
@@ -605,53 +466,66 @@ export default function CarStudio({ initialPreset = null }) {
           </div>
         )}
 
-        {/* Tab 6: Aero Telemetry (Engineering Mode) */}
         {activeCategory === 'engineering' && (
-          <div className="space-y-6 animate-fadeIn">
-            <div className="p-4 bg-red-950/20 border border-red-500/30 rounded-2xl text-xs text-red-300 flex items-start space-x-3">
-              <Info className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+          <div className="apx-stack-md apx-fade-in">
+            <div className="apx-alert apx-alert--info">
+              <Info size={18} style={{ flexShrink: 0, marginTop: 2 }} />
               <div>
-                <span className="font-racing font-bold text-white block mb-0.5">EDUCATIONAL AERODYNAMIC ESTIMATION MODEL</span>
+                <div className="font-racing" style={{ fontWeight: 700, color: '#fff', fontSize: '0.78rem', marginBottom: 3 }}>
+                  EDUCATIONAL AERODYNAMIC ESTIMATION MODEL
+                </div>
                 These figures are calculated locally based on your front/rear wing AoA, floor venturi, and sidepod undercut choices.
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-2">
-                <div className="text-xs font-telemetry text-gray-400">DOWNFORCE (@ 250 KM/H)</div>
-                <div className="text-2xl font-racing font-bold text-white">{aeroStats.downforceKg} kgf</div>
-                <div className="w-full bg-black/60 h-2 rounded-full overflow-hidden">
-                  <div className="h-full bg-red-500 rounded-full" style={{ width: `${(aeroStats.downforceKg / 1600) * 100}%` }} />
+            <div className="apx-grid apx-grid--4">
+              <div className="apx-inset apx-stack-sm">
+                <div className="apx-metric-label">Downforce (@ 250 km/h)</div>
+                <div className="apx-metric-value">{aeroStats.downforceKg} kgf</div>
+                <div className="apx-progress">
+                  <div
+                    className="apx-progress__fill"
+                    style={{ width: `${(aeroStats.downforceKg / 1600) * 100}%`, background: 'var(--accent-red)' }}
+                  />
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-2">
-                <div className="text-xs font-telemetry text-gray-400">DRAG COEFFICIENT</div>
-                <div className="text-2xl font-racing font-bold text-amber-400">{aeroStats.dragCd} Cd</div>
-                <div className="w-full bg-black/60 h-2 rounded-full overflow-hidden">
-                  <div className="h-full bg-amber-500 rounded-full" style={{ width: `${(aeroStats.dragCd / 1.0) * 100}%` }} />
+              <div className="apx-inset apx-stack-sm">
+                <div className="apx-metric-label">Drag Coefficient</div>
+                <div className="apx-metric-value" style={{ color: '#fbbf24' }}>{aeroStats.dragCd} Cd</div>
+                <div className="apx-progress">
+                  <div
+                    className="apx-progress__fill"
+                    style={{ width: `${(aeroStats.dragCd / 1.0) * 100}%`, background: 'var(--accent-amber)' }}
+                  />
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-2">
-                <div className="text-xs font-telemetry text-gray-400">COOLING EFFICIENCY</div>
-                <div className="text-2xl font-racing font-bold text-cyan-400">{aeroStats.coolingEfficiency}%</div>
-                <div className="w-full bg-black/60 h-2 rounded-full overflow-hidden">
-                  <div className="h-full bg-cyan-500 rounded-full" style={{ width: `${aeroStats.coolingEfficiency}%` }} />
+              <div className="apx-inset apx-stack-sm">
+                <div className="apx-metric-label">Cooling Efficiency</div>
+                <div className="apx-metric-value" style={{ color: 'var(--accent-cyan)' }}>{aeroStats.coolingEfficiency}%</div>
+                <div className="apx-progress">
+                  <div
+                    className="apx-progress__fill"
+                    style={{ width: `${aeroStats.coolingEfficiency}%`, background: 'var(--accent-cyan)' }}
+                  />
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-black/30 border border-white/5 space-y-2">
-                <div className="text-xs font-telemetry text-gray-400">HIGH-SPEED STABILITY</div>
-                <div className="text-2xl font-racing font-bold text-emerald-400">{aeroStats.stabilityRating}/100</div>
-                <div className="w-full bg-black/60 h-2 rounded-full overflow-hidden">
-                  <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${aeroStats.stabilityRating}%` }} />
+              <div className="apx-inset apx-stack-sm">
+                <div className="apx-metric-label">High-Speed Stability</div>
+                <div className="apx-metric-value" style={{ color: '#34d399' }}>{aeroStats.stabilityRating}/100</div>
+                <div className="apx-progress">
+                  <div
+                    className="apx-progress__fill"
+                    style={{ width: `${aeroStats.stabilityRating}%`, background: 'var(--accent-emerald)' }}
+                  />
                 </div>
               </div>
             </div>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }
