@@ -25,14 +25,15 @@ const COMPONENT_CATEGORIES = [
   { id: 'chassis', label: 'Body & Monocoque' },
   { id: 'aero', label: 'Wings & Aero Angle' },
   { id: 'sidepods', label: 'Sidepods & Halo' },
-  { id: 'wheels', label: 'Wheels & Calipers' },
-  { id: 'identity', label: 'Driver & Livery Stripes' },
+  { id: 'wheels', label: 'Wheels & Tires' },
+  { id: 'identity', label: 'Driver & Decals' },
   { id: 'engineering', label: 'Aero Telemetry' }
 ];
 
 export default function CarStudio({ initialPreset = null }) {
   const [presets] = useState(DESIGN_PRESETS);
   const [selectedPresetId, setSelectedPresetId] = useState(initialPreset?.id || 'redbull');
+  const [modelMode, setModelMode] = useState(() => initialPreset?.modelMode || 'mercedes-w14');
 
   const [carConfig, setCarConfig] = useState(() => {
     return initialPreset ? { ...initialPreset } : { ...DESIGN_PRESETS[0] };
@@ -48,6 +49,9 @@ export default function CarStudio({ initialPreset = null }) {
     if (initialPreset) {
       setCarConfig({ ...initialPreset });
       setSelectedPresetId(initialPreset.presetId || initialPreset.id);
+      if (initialPreset.modelMode) {
+        setModelMode(initialPreset.modelMode);
+      }
     }
   }, [initialPreset]);
 
@@ -93,6 +97,7 @@ export default function CarStudio({ initialPreset = null }) {
     f1Audio.playClick();
     storageService.saveCar({
       ...carConfig,
+      modelMode,
       name: carConfig.name || `${carConfig.customName || 'Apex'} Aero Spec`,
       isFavorite
     });
@@ -232,10 +237,48 @@ export default function CarStudio({ initialPreset = null }) {
         }
       />
 
+      {/* 3D Chassis Mode Selector (Realistic GLB vs Procedural Fallback) */}
+      <div className="apx-between" style={{ flexWrap: 'wrap', gap: '10px' }}>
+        <div className="apx-row" style={{ gap: '8px', flexWrap: 'wrap' }}>
+          <span className="apx-label" style={{ margin: 0 }}>3D Chassis Model:</span>
+          <div className="apx-segmented" role="group" aria-label="Select 3D car model">
+            <Button
+              size="sm"
+              variant={modelMode === 'mercedes-w14' ? 'primary' : 'ghost'}
+              onClick={() => {
+                f1Audio.playClick();
+                setModelMode('mercedes-w14');
+              }}
+            >
+              Mercedes W14
+            </Button>
+            <Button
+              size="sm"
+              variant={modelMode === 'procedural' ? 'cyan' : 'ghost'}
+              onClick={() => {
+                f1Audio.playClick();
+                setModelMode('procedural');
+              }}
+            >
+              Procedural F1
+            </Button>
+          </div>
+        </div>
+        <span className="apx-muted" style={{ fontSize: '0.75rem' }}>
+          {modelMode === 'mercedes-w14'
+            ? 'Realistic GLB with independent 4-wheel spin & split body/suspension materials'
+            : 'Experimental procedural geometry with live wing angle & sidepod morphing'}
+        </span>
+      </div>
+
       {/* Main 3D Viewport */}
       <div className="apx-stage">
         <CarViewer
           carConfig={carConfig}
+          modelMode={modelMode}
+          onModelStatusChange={(status) => {
+            if (status === 'fallback') setModelMode('procedural');
+          }}
           onExportPng={() => {
             evaluateAchievements();
           }}
@@ -308,13 +351,13 @@ export default function CarStudio({ initialPreset = null }) {
           <div className="apx-grid apx-grid--3 apx-fade-in">
             <ColorField
               label="Monocoque Body Color"
-              hint="Main chassis survival cell paint coating."
+              hint={modelMode === 'mercedes-w14' ? 'Main chassis, nose, and engine cover paint.' : 'Main chassis survival cell paint coating.'}
               value={carConfig.bodyColor || '#10223d'}
               onChange={(val) => updateCar({ bodyColor: val })}
             />
             <ColorField
               label="Nose Cone Tip Color"
-              hint="Crash structure & front impact zone."
+              hint={modelMode === 'mercedes-w14' ? 'Procedural car only (W14 nose uses Monocoque Body Color).' : 'Crash structure & front impact zone.'}
               value={carConfig.noseColor || carConfig.bodyColor || '#10223d'}
               onChange={(val) => updateCar({ noseColor: val })}
             />
@@ -369,7 +412,11 @@ export default function CarStudio({ initialPreset = null }) {
                   </button>
                 ))}
               </div>
-              <p className="apx-muted">Adjusts angle-of-attack for low drag or maximum grip.</p>
+              <p className="apx-muted">
+                {modelMode === 'mercedes-w14'
+                  ? 'Updates aero telemetry (geometry morphing applies on Procedural F1).'
+                  : 'Adjusts angle-of-attack for low drag or maximum grip.'}
+              </p>
             </div>
           </div>
         )}
@@ -378,6 +425,7 @@ export default function CarStudio({ initialPreset = null }) {
           <div className="apx-grid apx-grid--3 apx-fade-in">
             <ColorField
               label="Sidepods Radiator Body Color"
+              hint={modelMode === 'mercedes-w14' ? 'Uses split Sidepods material (wishbones stay dark).' : 'Sidepod shell surface color.'}
               value={carConfig.sidepodsColor || '#0a172a'}
               onChange={(val) => updateCar({ sidepodsColor: val })}
             />
@@ -404,19 +452,29 @@ export default function CarStudio({ initialPreset = null }) {
                   </button>
                 ))}
               </div>
+              {modelMode === 'mercedes-w14' && (
+                <p className="apx-muted">Updates cooling telemetry (fixed shell shape on W14 GLB).</p>
+              )}
             </div>
           </div>
         )}
 
         {activeCategory === 'wheels' && (
-          <div className="apx-grid apx-grid--2 apx-fade-in">
+          <div className="apx-grid apx-grid--3 apx-fade-in">
             <ColorField
               label="Wheel Rim & Aero Cover Tint"
               value={carConfig.wheelRimColor || '#fcd800'}
               onChange={(val) => updateCar({ wheelRimColor: val })}
             />
             <ColorField
-              label="Brembo Brake Calipers Color"
+              label="Tire Rubber Color"
+              hint="Adjusts all 4 tire rubber surfaces cleanly."
+              value={carConfig.tireColor || '#121316'}
+              onChange={(val) => updateCar({ tireColor: val })}
+            />
+            <ColorField
+              label="Brake Calipers Color"
+              hint={modelMode === 'mercedes-w14' ? 'Procedural car only (W14 uses closed wheel covers).' : 'Caliper housing accent.'}
               value={carConfig.brakeColor || '#ea1d2d'}
               onChange={(val) => updateCar({ brakeColor: val })}
             />
@@ -446,23 +504,49 @@ export default function CarStudio({ initialPreset = null }) {
                 onChange={(e) => updateCar({ driverNumber: parseInt(e.target.value, 10) || 1 })}
                 className="font-mono"
               />
+              {modelMode === 'mercedes-w14' && (
+                <p className="apx-muted" style={{ marginTop: 4 }}>Updates telemetry HUD badge (W14 mesh retains baked #44 decals unless decals are hidden).</p>
+              )}
             </div>
 
-            <div className="apx-inset apx-stack-sm">
-              <label className="apx-label">Livery Graphic Stripes Pattern</label>
-              <div className="apx-choice-grid apx-choice-grid--2">
-                {['bull-horns', 'arrows', 'classic-stripes', 'modern-split'].map((pattern) => (
+            {modelMode === 'mercedes-w14' ? (
+              <div className="apx-inset apx-stack-sm">
+                <label className="apx-label">W14 Sponsor &amp; #44 Decals</label>
+                <div className="apx-choice-grid apx-choice-grid--2">
                   <button
-                    key={pattern}
                     type="button"
-                    onClick={() => updateCar({ stripeStyle: pattern })}
-                    className={`apx-choice-btn ${carConfig.stripeStyle === pattern ? 'apx-choice-btn--active' : ''}`.trim()}
+                    onClick={() => updateCar({ showDecals: true })}
+                    className={`apx-choice-btn ${carConfig.showDecals !== false ? 'apx-choice-btn--active' : ''}`.trim()}
                   >
-                    {pattern.replace('-', ' ')}
+                    Show Decals
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => updateCar({ showDecals: false })}
+                    className={`apx-choice-btn ${carConfig.showDecals === false ? 'apx-choice-btn--active' : ''}`.trim()}
+                  >
+                    Hide for Clean Paint
+                  </button>
+                </div>
+                <p className="apx-muted">Hide factory Mercedes/sponsor stickers when applying custom team liveries.</p>
               </div>
-            </div>
+            ) : (
+              <div className="apx-inset apx-stack-sm">
+                <label className="apx-label">Livery Graphic Stripes Pattern</label>
+                <div className="apx-choice-grid apx-choice-grid--2">
+                  {['bull-horns', 'arrows', 'classic-stripes', 'modern-split'].map((pattern) => (
+                    <button
+                      key={pattern}
+                      type="button"
+                      onClick={() => updateCar({ stripeStyle: pattern })}
+                      className={`apx-choice-btn ${carConfig.stripeStyle === pattern ? 'apx-choice-btn--active' : ''}`.trim()}
+                    >
+                      {pattern.replace('-', ' ')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

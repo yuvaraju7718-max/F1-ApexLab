@@ -50,8 +50,28 @@ export default function DriverCard({ driver, isFavorite, onToggleFavorite, onVie
           >
             <div className="apx-driver-banner__scrim" />
             <div style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
-              <div style={{ fontSize: '2.1rem', lineHeight: 1.1 }}>🏎️</div>
-              <div className="font-racing" style={{ fontSize: '0.72rem', fontWeight: 700, color: '#fff', marginTop: 4 }}>
+              <div
+                className="font-racing"
+                style={{
+                  fontSize: '2.15rem',
+                  fontWeight: 900,
+                  lineHeight: 1,
+                  color: '#fff',
+                  textShadow: '0 4px 16px rgba(0,0,0,0.65)'
+                }}
+              >
+                #{driver.number}
+              </div>
+              <div
+                className="font-telemetry"
+                style={{
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  color: 'rgba(255,255,255,0.88)',
+                  letterSpacing: '0.14em',
+                  marginTop: 6
+                }}
+              >
                 {team.shortName}
               </div>
             </div>

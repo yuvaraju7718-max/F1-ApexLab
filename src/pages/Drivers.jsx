@@ -8,7 +8,7 @@ import {
   Palette
 } from 'lucide-react';
 import { DRIVERS, getDriverById } from '../data/drivers';
-import { TEAMS } from '../data/teams';
+import { TEAMS, getTeamById } from '../data/teams';
 import DriverCard from '../components/DriverCard';
 import Modal from '../components/Modal';
 import { storageService } from '../services/storageService';
@@ -17,6 +17,7 @@ import { PageHeader } from '../components/ui/PageHeader';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Select } from '../components/ui/FormControls';
+import { DriverNumberCrest } from '../components/ui/MotorsportVisuals';
 
 export default function Drivers({ onSelectDriverForCarStudio, initialDriver = null }) {
   const [drivers] = useState(DRIVERS);
@@ -158,12 +159,12 @@ export default function Drivers({ onSelectDriverForCarStudio, initialDriver = nu
                 </Select>
 
                 <div className="apx-row">
-                  <div
-                    className="apx-driver-avatar-sm"
-                    style={{ background: slot.driver.avatarGradient }}
-                  >
-                    🏎️
-                  </div>
+                  <DriverNumberCrest
+                    number={slot.driver.number}
+                    teamShort={getTeamById(slot.driver.teamId)?.shortName || 'F1'}
+                    gradient={slot.driver.avatarGradient}
+                    size="sm"
+                  />
                   <div>
                     <div className="font-racing" style={{ fontWeight: 700, color: '#fff' }}>
                       {slot.driver.name}
@@ -198,14 +199,43 @@ export default function Drivers({ onSelectDriverForCarStudio, initialDriver = nu
                 ].map((row, idx) => {
                   const is1Higher = row.v1 > row.v2;
                   const is2Higher = row.v2 > row.v1;
+                  const maxVal = Math.max(1, row.v1, row.v2);
                   return (
                     <tr key={idx}>
                       <td className={is1Higher ? 'apx-table-win' : ''}>
-                        {row.v1} {is1Higher && '👑'}
+                        <div>
+                          {row.v1}
+                          {is1Higher && (
+                            <Trophy size={13} style={{ color: 'var(--accent-amber)', verticalAlign: '-2px', marginLeft: 5 }} />
+                          )}
+                        </div>
+                        <div className="apx-progress" style={{ marginTop: 6, height: 4 }}>
+                          <div
+                            className="apx-progress__fill"
+                            style={{
+                              width: `${(row.v1 / maxVal) * 100}%`,
+                              background: is1Higher ? 'var(--accent-cyan)' : 'var(--text-muted)'
+                            }}
+                          />
+                        </div>
                       </td>
                       <td className="font-telemetry">{row.label}</td>
                       <td className={is2Higher ? 'apx-table-win' : ''}>
-                        {row.v2} {is2Higher && '👑'}
+                        <div>
+                          {row.v2}
+                          {is2Higher && (
+                            <Trophy size={13} style={{ color: 'var(--accent-amber)', verticalAlign: '-2px', marginLeft: 5 }} />
+                          )}
+                        </div>
+                        <div className="apx-progress" style={{ marginTop: 6, height: 4 }}>
+                          <div
+                            className="apx-progress__fill"
+                            style={{
+                              width: `${(row.v2 / maxVal) * 100}%`,
+                              background: is2Higher ? 'var(--accent-red)' : 'var(--text-muted)'
+                            }}
+                          />
+                        </div>
                       </td>
                     </tr>
                   );
@@ -227,12 +257,12 @@ export default function Drivers({ onSelectDriverForCarStudio, initialDriver = nu
           title={`TELEMETRY PROFILE • ${profileModalDriver.name.toUpperCase()}`}
         >
           <div className="apx-inset apx-row">
-            <div
-              className="apx-driver-avatar-lg"
-              style={{ background: profileModalDriver.avatarGradient }}
-            >
-              🏎️
-            </div>
+            <DriverNumberCrest
+              number={profileModalDriver.number}
+              teamShort={getTeamById(profileModalDriver.teamId)?.shortName || 'F1'}
+              gradient={profileModalDriver.avatarGradient}
+              size="lg"
+            />
             <div style={{ flex: 1 }}>
               <div className="apx-row" style={{ gap: '8px' }}>
                 <h3 className="apx-card-title" style={{ fontSize: '1.25rem' }}>{profileModalDriver.name}</h3>
@@ -244,6 +274,25 @@ export default function Drivers({ onSelectDriverForCarStudio, initialDriver = nu
                 {profileModalDriver.team} • {profileModalDriver.nationality} {profileModalDriver.flag}
               </p>
               <p className="apx-quote" style={{ marginTop: 8 }}>"{profileModalDriver.quote}"</p>
+            </div>
+          </div>
+
+          <div className="apx-stat-strip" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
+            <div>
+              <div className="apx-stat-strip__label">WDC</div>
+              <div className="apx-stat-strip__val">{profileModalDriver.worldChampionships}</div>
+            </div>
+            <div>
+              <div className="apx-stat-strip__label">WINS</div>
+              <div className="apx-stat-strip__val">{profileModalDriver.raceWins}</div>
+            </div>
+            <div>
+              <div className="apx-stat-strip__label">PODIUMS</div>
+              <div className="apx-stat-strip__val">{profileModalDriver.podiums}</div>
+            </div>
+            <div>
+              <div className="apx-stat-strip__label">POLES</div>
+              <div className="apx-stat-strip__val">{profileModalDriver.polePositions}</div>
             </div>
           </div>
 

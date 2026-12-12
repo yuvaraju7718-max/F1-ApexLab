@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { storageService } from '../services/storageService';
 import { getDriverById } from '../data/drivers';
+import { getTeamById } from '../data/teams';
 import { getCircuitById } from '../data/circuits';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { VERIFIED_RACE_RESULTS } from '../data/raceResults';
@@ -21,6 +22,7 @@ import { f1Audio } from '../utils/audio';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Button, IconButton } from '../components/ui/Button';
 import { Card, Badge } from '../components/ui/Card';
+import { F1CarEmblem, DriverNumberCrest } from '../components/ui/MotorsportVisuals';
 
 const GARAGE_TABS = [
   { id: 'cars', label: 'Saved Cars', icon: Car },
@@ -130,12 +132,24 @@ export default function MyGarage({ onEditCar, setActivePage }) {
                         >
                           #{car.driverNumber ?? 1}
                         </span>
-                        <Badge variant="neutral">{car.paintFinish || 'Matte'}</Badge>
+                        <div className="apx-row" style={{ gap: '6px' }}>
+                          <Badge variant="cyan">
+                            {car.modelMode === 'procedural' ? 'Procedural' : 'W14 GLB'}
+                          </Badge>
+                          <Badge variant="neutral" style={{ textTransform: 'capitalize' }}>
+                            {car.paintFinish || 'Matte'}
+                          </Badge>
+                        </div>
                       </div>
 
-                      <div className="apx-inset apx-stack-sm" style={{ alignItems: 'center', textAlign: 'center', padding: '20px 12px' }}>
-                        <div style={{ fontSize: '2.2rem', lineHeight: 1 }}>🏎️</div>
-                        <div className="font-racing apx-clamp-1" style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fff' }}>
+                      <div className="apx-inset apx-stack-sm" style={{ alignItems: 'center', textAlign: 'center', padding: '16px 12px' }}>
+                        <F1CarEmblem
+                          bodyColor={car.bodyColor || '#10223d'}
+                          wingColor={car.frontWingColor || '#ea1d2d'}
+                          accentColor={car.haloColor || '#00d2be'}
+                          width={126}
+                        />
+                        <div className="font-racing apx-clamp-1" style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fff', marginTop: 4 }}>
                           {car.name}
                         </div>
                         <div className="font-mono apx-muted">{car.customName}</div>
@@ -199,9 +213,12 @@ export default function MyGarage({ onEditCar, setActivePage }) {
                 return (
                   <Card key={dId} padding="sm" className="apx-between">
                     <div className="apx-row">
-                      <div className="apx-driver-avatar-sm" style={{ background: driver.avatarGradient }}>
-                        🏎️
-                      </div>
+                      <DriverNumberCrest
+                        number={driver.number}
+                        teamShort={getTeamById(driver.teamId)?.shortName || 'F1'}
+                        gradient={driver.avatarGradient}
+                        size="sm"
+                      />
                       <div>
                         <div className="font-racing" style={{ fontWeight: 700, fontSize: '0.88rem', color: '#fff' }}>
                           {driver.name}
@@ -316,45 +333,72 @@ export default function MyGarage({ onEditCar, setActivePage }) {
       )}
 
       {/* TAB 6: ACHIEVEMENTS */}
-      {activeTab === 'achievements' && (
-        <div className="apx-grid apx-grid--3">
-          {ACHIEVEMENTS.map((ach) => {
-            const isUnlocked = unlockedAchievements.includes(ach.id);
-            return (
-              <Card
-                key={ach.id}
-                padding="sm"
-                className="apx-stack-sm"
-                style={{ opacity: isUnlocked ? 1 : 0.48 }}
-              >
-                <div className="apx-between">
-                  <div className="apx-row" style={{ gap: '8px' }}>
-                    <span
-                      style={{
-                        width: 10,
-                        height: 10,
-                        borderRadius: '50%',
-                        background: isUnlocked ? ach.badgeColor : '#4b5563'
-                      }}
-                    />
-                    <span className="font-racing" style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fff' }}>
-                      {ach.name}
-                    </span>
-                  </div>
-                  <Badge variant="amber">+{ach.xp} XP</Badge>
-                </div>
-                <p className="apx-subtitle" style={{ fontSize: '0.78rem' }}>{ach.description}</p>
-                <div className="apx-between apx-muted" style={{ fontSize: '0.68rem', paddingTop: 4 }}>
-                  <span>CATEGORY: {ach.category.toUpperCase()}</span>
-                  <span style={{ color: isUnlocked ? '#34d399' : 'var(--text-muted)', fontWeight: 700 }}>
-                    {isUnlocked ? '✓ UNLOCKED' : 'LOCKED'}
-                  </span>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+      {activeTab === 'achievements' && (() => {
+        const earnedXp = ACHIEVEMENTS.reduce(
+          (sum, ach) => (unlockedAchievements.includes(ach.id) ? sum + ach.xp : sum),
+          0
+        );
+        const totalXp = ACHIEVEMENTS.reduce((sum, ach) => sum + ach.xp, 0);
+        return (
+          <div className="apx-stack-md">
+            <Card padding="sm" className="apx-stack-sm">
+              <div className="apx-between" style={{ flexWrap: 'wrap', gap: '8px' }}>
+                <span className="font-racing" style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fff' }}>
+                  BADGE MASTERY: {unlockedAchievements.length} / {ACHIEVEMENTS.length} UNLOCKED
+                </span>
+                <Badge variant="amber">{earnedXp} / {totalXp} TOTAL XP</Badge>
+              </div>
+              <div className="apx-progress">
+                <div
+                  className="apx-progress__fill"
+                  style={{
+                    width: `${Math.round((earnedXp / Math.max(1, totalXp)) * 100)}%`,
+                    background: 'linear-gradient(90deg, var(--accent-amber), var(--accent-cyan))'
+                  }}
+                />
+              </div>
+            </Card>
+
+            <div className="apx-grid apx-grid--3">
+              {ACHIEVEMENTS.map((ach) => {
+                const isUnlocked = unlockedAchievements.includes(ach.id);
+                return (
+                  <Card
+                    key={ach.id}
+                    padding="sm"
+                    className="apx-stack-sm"
+                    style={{ opacity: isUnlocked ? 1 : 0.48 }}
+                  >
+                    <div className="apx-between">
+                      <div className="apx-row" style={{ gap: '8px' }}>
+                        <span
+                          style={{
+                            width: 10,
+                            height: 10,
+                            borderRadius: '50%',
+                            background: isUnlocked ? ach.badgeColor : '#4b5563'
+                          }}
+                        />
+                        <span className="font-racing" style={{ fontSize: '0.82rem', fontWeight: 700, color: '#fff' }}>
+                          {ach.name}
+                        </span>
+                      </div>
+                      <Badge variant="amber">+{ach.xp} XP</Badge>
+                    </div>
+                    <p className="apx-subtitle" style={{ fontSize: '0.78rem' }}>{ach.description}</p>
+                    <div className="apx-between apx-muted" style={{ fontSize: '0.68rem', paddingTop: 4 }}>
+                      <span>CATEGORY: {ach.category.toUpperCase()}</span>
+                      <span style={{ color: isUnlocked ? '#34d399' : 'var(--text-muted)', fontWeight: 700 }}>
+                        {isUnlocked ? '✓ UNLOCKED' : 'LOCKED'}
+                      </span>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

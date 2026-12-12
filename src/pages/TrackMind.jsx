@@ -20,9 +20,11 @@ import { Badge } from '../components/ui/Card';
 export default function TrackMind({ onGenerateLivery, initialCircuit = null }) {
   const [circuits] = useState(CIRCUITS);
   const [favouriteCircuits, setFavouriteCircuits] = useState(storageService.get('favouriteCircuits', []));
+  const [exploredCircuits, setExploredCircuits] = useState(storageService.get('exploredCircuits', []));
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeFilter, setActiveFilter] = useState('all');
   const [selectedCircuit, setSelectedCircuit] = useState(initialCircuit);
-  const [, setQuizScores] = useState(storageService.get('quizScores', {}));
+  const [quizScores, setQuizScores] = useState(storageService.get('quizScores', {}));
 
   const [activeQuizCircuit, setActiveQuizCircuit] = useState(null);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
@@ -35,7 +37,8 @@ export default function TrackMind({ onGenerateLivery, initialCircuit = null }) {
 
   const handleOpenCircuitDetails = (circuit) => {
     f1Audio.playClick();
-    storageService.markCircuitExplored(circuit.id);
+    const updatedExplored = storageService.markCircuitExplored(circuit.id);
+    setExploredCircuits(updatedExplored);
     setSelectedCircuit(circuit);
     evaluateAchievements();
   };
@@ -71,12 +74,18 @@ export default function TrackMind({ onGenerateLivery, initialCircuit = null }) {
     }
   };
 
+  const masteredCount = Object.values(quizScores).filter((s) => s >= 100).length;
+
   const filteredCircuits = circuits.filter((c) => {
-    return (
+    const matchesSearch =
       c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.country.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.grandPrixName.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+      c.grandPrixName.toLowerCase().includes(searchQuery.toLowerCase());
+    if (!matchesSearch) return false;
+    if (activeFilter === 'mastered') return (quizScores[c.id] || 0) >= 100;
+    if (activeFilter === 'favorites') return favouriteCircuits.includes(c.id);
+    if (activeFilter === 'high-drs') return c.drsZones >= 3;
+    return true;
   });
 
   return (
@@ -101,12 +110,58 @@ export default function TrackMind({ onGenerateLivery, initialCircuit = null }) {
         }
       />
 
+      {/* Circuit Mastery Telemetry Strip & Filters */}
+      <div className="apx-card apx-card-pad--sm apx-between" style={{ flexWrap: 'wrap', gap: '14px' }}>
+        <div className="apx-row-wrap" style={{ gap: '18px' }}>
+          <div>
+            <div className="apx-metric-label">Circuits Explored</div>
+            <div className="font-racing" style={{ fontSize: '0.95rem', fontWeight: 700, color: '#fff' }}>
+              {exploredCircuits.length} / {circuits.length}
+            </div>
+          </div>
+          <div>
+            <div className="apx-metric-label">Quizzes Mastered</div>
+            <div className="font-racing" style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--accent-cyan)' }}>
+              {masteredCount} / {circuits.length}
+            </div>
+          </div>
+          <div>
+            <div className="apx-metric-label">Bookmarked</div>
+            <div className="font-racing" style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--accent-red)' }}>
+              {favouriteCircuits.length}
+            </div>
+          </div>
+        </div>
+
+        <div className="apx-segmented" role="group" aria-label="Filter circuits">
+          {[
+            { id: 'all', label: `All (${circuits.length})` },
+            { id: 'mastered', label: `Mastered (${masteredCount})` },
+            { id: 'high-drs', label: '3+ DRS Zones' },
+            { id: 'favorites', label: 'Favourites' }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                f1Audio.playClick();
+                setActiveFilter(tab.id);
+              }}
+              className={`apx-tab ${activeFilter === tab.id ? 'apx-tab--active' : ''}`.trim()}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="apx-grid apx-grid--3">
         {filteredCircuits.map((circuit) => (
           <CircuitCard
             key={circuit.id}
             circuit={circuit}
             isFavorite={favouriteCircuits.includes(circuit.id)}
+            isQuizMastered={(quizScores[circuit.id] || 0) >= 100}
             onToggleFavorite={toggleFavorite}
             onLearnMore={() => handleOpenCircuitDetails(circuit)}
             onGenerateLivery={() => {
@@ -154,6 +209,25 @@ export default function TrackMind({ onGenerateLivery, initialCircuit = null }) {
                 <Palette size={14} />
                 <span>Themed Livery</span>
               </Button>
+            </div>
+          </div>
+
+          <div className="apx-stat-strip" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
+            <div>
+              <div className="apx-stat-strip__label">LENGTH</div>
+              <div className="apx-stat-strip__val">{selectedCircuit.circuitLengthKm} km</div>
+            </div>
+            <div>
+              <div className="apx-stat-strip__label">CORNERS</div>
+              <div className="apx-stat-strip__val">{selectedCircuit.corners}</div>
+            </div>
+            <div>
+              <div className="apx-stat-strip__label">DRS ZONES</div>
+              <div className="apx-stat-strip__val">{selectedCircuit.drsZones}</div>
+            </div>
+            <div>
+              <div className="apx-stat-strip__label">LAP RECORD</div>
+              <div className="apx-stat-strip__val">{selectedCircuit.lapRecord?.time}</div>
             </div>
           </div>
 

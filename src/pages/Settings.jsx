@@ -83,7 +83,7 @@ export default function Settings({ onReplayIntro }) {
                   <span>Replay 3D Opening Cinematic</span>
                 </div>
                 <p className="apx-muted" style={{ marginTop: 3 }}>
-                  Launch the 4-scene Red Bull-inspired F1 car entrance, driver helmet removal, and starting lights.
+                  Launch the Mercedes F1 W14 dramatic 3D turntable showcase and studio lighting reveal.
                 </p>
               </div>
               <Button
@@ -120,7 +120,7 @@ export default function Settings({ onReplayIntro }) {
                   Synthesized Engine Audio
                 </div>
                 <p className="apx-muted" style={{ marginTop: 3 }}>
-                  Enable client-side synthesized V6 hybrid revs, visor snap, and gear shifts.
+                  Enable client-side synthesized V6 hybrid engine revs, gear shifts, and paddock chimes.
                 </p>
               </div>
               <ToggleSwitch

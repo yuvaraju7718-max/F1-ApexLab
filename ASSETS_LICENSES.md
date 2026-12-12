@@ -1,7 +1,7 @@
 # F1 ApexLab — 3D Assets & Licensing Registry (Phase 2 Draft)
 
-> **Status:** Phase 2 Research Draft — **No assets have been downloaded, purchased, or integrated yet.**  
-> Scope focused exclusively on **3D Car Studio** models (the standalone Helmet Lab feature was removed prior to Phase 3). Once a car model is approved for Phase 3, its entry below will be updated to `Approved & Integrated` with exact local file paths and commit verification.
+> **Status:** Phase 3B Active — **Mercedes F1 W14 integrated into Car Studio.**  
+> Scope focused exclusively on **3D Car Studio** models (the standalone Helmet Lab feature was removed prior to Phase 3). All integrated third-party model attributions are recorded below.
 
 ---
 
@@ -21,7 +21,7 @@
 ## 1. Formula 1 Car Candidates (Shortlisted)
 
 ### Car Candidate 1 — Mercedes F1 W14 `[FREE!!]`
-- **Status:** Shortlisted — Awaiting Selection (**Recommended: Best Overall Balanced Car**)
+- **Status:** **Approved & Integrated** (`public/models/car/mercedes-w14.glb` — prepared from original archive `mercedes-f1-w14-free.zip`, `232,202` tris, `55` material slots with `Sidepods_Body_Paint` split from `Suspension_Front`, `4` unused `Empty` nodes pruned, `41` sponsor decal meshes tagged non-destructively)
 - **Platform:** Sketchfab
 - **Creator:** `3dblender_1` ([Profile](https://sketchfab.com/3dblender_1))
 - **Model URL:** https://sketchfab.com/3d-models/mercedes-f1-w14-free-26fda66f3e8a48d5a636056f8a64e299

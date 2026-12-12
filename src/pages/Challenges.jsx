@@ -11,6 +11,7 @@ import { RACE_CALENDAR } from '../data/raceCalendar';
 import { VERIFIED_RACE_RESULTS } from '../data/raceResults';
 import { getCircuitById } from '../data/circuits';
 import { DRIVERS, getDriverById } from '../data/drivers';
+import { ACHIEVEMENTS } from '../data/achievements';
 import { storageService } from '../services/storageService';
 import { calculatePredictionScore, calculateSeasonStats } from '../services/predictionService';
 import { evaluateAchievements } from '../services/achievementService';
@@ -90,6 +91,8 @@ export default function Challenges() {
   };
 
   const stats = calculateSeasonStats(predictions);
+  const unlockedBadgesCount = storageService.getUnlockedAchievements().length;
+  const predictedRoundsCount = Object.keys(predictions).length;
 
   return (
     <div className="apx-page apx-fade-in">
@@ -130,6 +133,27 @@ export default function Challenges() {
           <div className="apx-metric-value" style={{ color: '#f87171' }}>{stats.currentStreak} RACES</div>
         </Card>
       </div>
+
+      {/* Season Challenge Progress Indicator */}
+      <Card padding="sm" className="apx-stack-sm">
+        <div className="apx-between" style={{ flexWrap: 'wrap', gap: '8px' }}>
+          <span className="font-racing" style={{ fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>
+            2026 PREDICTION COVERAGE: {predictedRoundsCount} / {calendar.length} ROUNDS LOCKED IN
+          </span>
+          <span className="font-mono apx-muted" style={{ fontSize: '0.72rem' }}>
+            ACHIEVEMENTS: <strong style={{ color: 'var(--accent-cyan)' }}>{unlockedBadgesCount} / {ACHIEVEMENTS.length}</strong>
+          </span>
+        </div>
+        <div className="apx-progress">
+          <div
+            className="apx-progress__fill"
+            style={{
+              width: `${Math.round((predictedRoundsCount / Math.max(1, calendar.length)) * 100)}%`,
+              background: 'linear-gradient(90deg, var(--accent-red), var(--accent-cyan))'
+            }}
+          />
+        </div>
+      </Card>
 
       {/* Race Selector Strip */}
       <div className="apx-stack-sm">

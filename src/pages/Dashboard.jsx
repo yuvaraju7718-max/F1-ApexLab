@@ -8,9 +8,12 @@ import {
   ArrowRight,
   Calendar,
   ChevronRight,
-  Shield
+  Shield,
+  Compass,
+  Warehouse
 } from 'lucide-react';
 import { getDriverById } from '../data/drivers';
+import { getTeamById } from '../data/teams';
 import { getCircuitById } from '../data/circuits';
 import { getNextRace } from '../data/raceCalendar';
 import { ACHIEVEMENTS } from '../data/achievements';
@@ -19,6 +22,7 @@ import { calculateSeasonStats } from '../services/predictionService';
 import { f1Audio } from '../utils/audio';
 import { Button } from '../components/ui/Button';
 import { Card, Badge } from '../components/ui/Card';
+import { F1CarEmblem, DriverNumberCrest } from '../components/ui/MotorsportVisuals';
 
 export default function Dashboard({ setActivePage, setSelectedDriver, setSelectedCircuit }) {
   const [savedCars] = useState(storageService.getSavedCars());
@@ -28,6 +32,7 @@ export default function Dashboard({ setActivePage, setSelectedDriver, setSelecte
   const nextRace = getNextRace();
   const nextCircuit = getCircuitById(nextRace?.circuitId);
   const featuredDriver = getDriverById('norris');
+  const featuredTeam = getTeamById(featuredDriver.teamId);
 
   const navigateTo = (page, data = null) => {
     f1Audio.playClick();
@@ -72,14 +77,27 @@ export default function Dashboard({ setActivePage, setSelectedDriver, setSelecte
           </div>
 
           <div className="apx-hero-side">
-            <div style={{ fontSize: '3rem', lineHeight: 1 }}>🏎️</div>
+            <F1CarEmblem
+              bodyColor={savedCars[0]?.bodyColor || '#10223d'}
+              wingColor={savedCars[0]?.frontWingColor || '#ea1d2d'}
+              accentColor={savedCars[0]?.haloColor || '#00d2be'}
+              width={136}
+            />
             <div>
               <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
-                {savedCars[0]?.name || 'Oracle RB26 Aero-Spec'}
+                {savedCars[0]?.name || 'Mercedes W14 Spec'}
               </div>
-              <div className="font-mono" style={{ fontSize: '0.75rem', color: 'var(--accent-amber)', marginTop: 4 }}>
+              <div className="font-mono" style={{ fontSize: '0.74rem', color: 'var(--accent-amber)', marginTop: 4 }}>
                 {savedCars[0]?.customName || 'APX-RB26'} • #{savedCars[0]?.driverNumber || 1}
               </div>
+            </div>
+            <div className="apx-row" style={{ gap: '6px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <Badge variant="cyan">
+                {savedCars[0]?.modelMode === 'procedural' ? 'Procedural' : 'W14 GLB'}
+              </Badge>
+              <Badge variant="neutral" style={{ textTransform: 'capitalize' }}>
+                {savedCars[0]?.paintFinish || 'Matte'}
+              </Badge>
             </div>
             <Button variant="secondary" size="sm" fullWidth onClick={() => navigateTo('carstudio')}>
               Open in 3D Studio
@@ -157,8 +175,16 @@ export default function Dashboard({ setActivePage, setSelectedDriver, setSelecte
                 <path
                   d={nextCircuit?.svgPath}
                   fill="none"
+                  stroke="#1f293d"
+                  strokeWidth="13"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d={nextCircuit?.svgPath}
+                  fill="none"
                   stroke="#e10600"
-                  strokeWidth="6"
+                  strokeWidth="4.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
@@ -201,12 +227,12 @@ export default function Dashboard({ setActivePage, setSelectedDriver, setSelecte
             </div>
 
             <div className="apx-row">
-              <div
-                className="apx-driver-avatar-lg"
-                style={{ background: featuredDriver.avatarGradient }}
-              >
-                🏎️
-              </div>
+              <DriverNumberCrest
+                number={featuredDriver.number}
+                teamShort={featuredTeam?.shortName || 'MCL'}
+                gradient={featuredDriver.avatarGradient}
+                size="lg"
+              />
               <div>
                 <div className="apx-row" style={{ gap: '8px' }}>
                   <h3 className="apx-card-title" style={{ fontSize: '1.2rem' }}>{featuredDriver.name}</h3>
@@ -240,6 +266,69 @@ export default function Dashboard({ setActivePage, setSelectedDriver, setSelecte
 
           <Button variant="secondary" fullWidth onClick={() => navigateTo('drivers', featuredDriver)}>
             View Driver Telemetry & Head-to-Head
+          </Button>
+        </Card>
+      </section>
+
+      {/* Quick Paddock Modules */}
+      <section className="apx-grid apx-grid--4">
+        <Card padding="sm" hover className="apx-stack-sm">
+          <div className="apx-between">
+            <span className="apx-kicker">3D Studio</span>
+            <Palette size={16} style={{ color: 'var(--accent-red)' }} />
+          </div>
+          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
+            Mercedes W14 Configurator
+          </div>
+          <p className="apx-muted">Customize bodywork paint, aero wings, wheel covers &amp; spin simulation.</p>
+          <Button variant="ghost" size="sm" onClick={() => navigateTo('carstudio')} style={{ alignSelf: 'flex-start' }}>
+            <span>Open Studio</span>
+            <ArrowRight size={13} />
+          </Button>
+        </Card>
+
+        <Card padding="sm" hover className="apx-stack-sm">
+          <div className="apx-between">
+            <span className="apx-kicker apx-kicker--cyan">24 Circuits</span>
+            <Compass size={16} style={{ color: 'var(--accent-cyan)' }} />
+          </div>
+          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
+            TrackMind Explorer
+          </div>
+          <p className="apx-muted">Inspect braking zones, DRS maps, and complete circuit quizzes.</p>
+          <Button variant="ghost" size="sm" onClick={() => navigateTo('trackmind')} style={{ alignSelf: 'flex-start' }}>
+            <span>Explore Circuits</span>
+            <ArrowRight size={13} />
+          </Button>
+        </Card>
+
+        <Card padding="sm" hover className="apx-stack-sm">
+          <div className="apx-between">
+            <span className="apx-kicker" style={{ color: 'var(--accent-amber)' }}>GridPredict</span>
+            <Target size={16} style={{ color: 'var(--accent-amber)' }} />
+          </div>
+          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
+            Grand Prix Picks
+          </div>
+          <p className="apx-muted">Predict P1–P3, pole sitter &amp; fastest lap across all 2026 rounds.</p>
+          <Button variant="ghost" size="sm" onClick={() => navigateTo('challenges')} style={{ alignSelf: 'flex-start' }}>
+            <span>Make Picks</span>
+            <ArrowRight size={13} />
+          </Button>
+        </Card>
+
+        <Card padding="sm" hover className="apx-stack-sm">
+          <div className="apx-between">
+            <span className="apx-kicker" style={{ color: '#c4b5fd' }}>Repository</span>
+            <Warehouse size={16} style={{ color: '#c4b5fd' }} />
+          </div>
+          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
+            My Garage ({savedCars.length})
+          </div>
+          <p className="apx-muted">Manage saved cars, favourite drivers &amp; unlocked badges.</p>
+          <Button variant="ghost" size="sm" onClick={() => navigateTo('garage')} style={{ alignSelf: 'flex-start' }}>
+            <span>Open Garage</span>
+            <ArrowRight size={13} />
           </Button>
         </Card>
       </section>

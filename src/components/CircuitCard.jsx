@@ -4,7 +4,14 @@ import { f1Audio } from '../utils/audio';
 import { Button, IconButton } from './ui/Button';
 import { Badge } from './ui/Card';
 
-export default function CircuitCard({ circuit, isFavorite, onToggleFavorite, onLearnMore, onGenerateLivery }) {
+export default function CircuitCard({
+  circuit,
+  isFavorite,
+  isQuizMastered = false,
+  onToggleFavorite,
+  onLearnMore,
+  onGenerateLivery
+}) {
   return (
     <article className="apx-entity-card">
       <div className="apx-entity-card__body">
@@ -15,7 +22,8 @@ export default function CircuitCard({ circuit, isFavorite, onToggleFavorite, onL
               <span className="font-mono apx-muted" style={{ fontWeight: 700 }}>ROUND {circuit.round}</span>
             </div>
 
-            <div className="apx-row" style={{ gap: '8px' }}>
+            <div className="apx-row" style={{ gap: '6px' }}>
+              {isQuizMastered && <Badge variant="emerald">✓ Mastered</Badge>}
               <Badge variant="red">{circuit.difficulty}</Badge>
               <IconButton
                 active={isFavorite}

@@ -1035,6 +1035,8 @@ a {
 .apx-segmented {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: 4px;
   padding: 4px;
   border-radius: var(--radius-md);
@@ -1768,6 +1770,51 @@ a {
   text-align: center;
 }
 
+.apx-intro-hero-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 58px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-6) var(--space-4);
+  background: linear-gradient(to top, rgba(4, 5, 10, 0.92) 0%, rgba(4, 5, 10, 0.55) 60%, transparent 100%);
+  pointer-events: none;
+}
+
+.apx-intro-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  pointer-events: auto;
+  margin-top: var(--space-1);
+}
+
+.apx-intro-skip-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  background: rgba(12, 16, 28, 0.72);
+  border: 1px solid var(--border-subtle);
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  backdrop-filter: var(--blur-glass);
+}
+
+.apx-intro-skip-check input {
+  accent-color: var(--accent-red);
+  cursor: pointer;
+}
+
 .apx-intro-title {
   font-family: var(--font-display);
   font-size: clamp(1.85rem, 5vw, 3.5rem);
@@ -1921,7 +1968,7 @@ a {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .apx-stage {
-    height: 380px;
+    height: 390px;
   }
   .apx-stage--compact {
     height: 350px;
@@ -1932,7 +1979,37 @@ a {
     right: var(--space-3);
     left: var(--space-3);
     justify-content: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    padding: 4px;
+    gap: 2px;
+  }
+  .apx-hud-top-right .apx-btn--sm {
+    padding: 5px 7px;
+    font-size: 0.64rem;
+  }
+  .apx-hud-bottom {
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+    justify-content: center;
+  }
+  .apx-hud-chip {
+    display: none;
+  }
+  .apx-hud-tools {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: nowrap;
+    margin-left: 0;
+    gap: 4px;
+  }
+  .apx-hud-tools .apx-icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .apx-hud-tools .apx-btn--sm {
+    padding: 6px 9px;
+    font-size: 0.66rem;
   }
   .apx-setting-row {
     flex-direction: column;
