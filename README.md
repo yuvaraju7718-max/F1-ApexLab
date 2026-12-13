@@ -1,147 +1,141 @@
-# ApexLab — The Ultimate Interactive F1 Fan Experience
+# F1 ApexLab — The Interactive F1 Fan Experience (2026 Edition)
+
 > **Design. Learn. Predict. Race.**  
-> A premium, frontend-only Formula 1 fan platform built with React, Vite, Three.js WebGL 3D rendering, and local persistence.
+> A frontend-only Formula 1 engineering and fan showcase built with **React**, **Vite**, **Three.js WebGL**, custom glassmorphism CSS, and offline-capable browser `localStorage`.
 
 ---
 
-## 🏎️ Overview & Highlights
+## Overview
 
-ApexLab combines an interactive automotive design studio, a complete Formula 1 circuit learning simulator, driver telemetry profiles, and a championship prediction challenge into an immersive motorsport broadcast experience.
-
-### Key Highlights
-1. **Opening Cinematic Experience (3D Web Entry)**:
-   - **Scene 1: Dark Motorsport Atmosphere**: Atmospheric red and blue ambient spotlights, telemetry grid, and initial power unit initialization.
-   - **Scene 2: Red Bull-inspired F1 Car Entry**: High-speed entrance from off-screen right with wheel rotation physics, motion blur, and smooth deceleration to screen center.
-   - **Scene 3: Driver Helmet Removal**: Articulated 3D driver standing beside cockpit removes full-face helmet with visor snap sound, revealing driver face.
-   - **Scene 4: Transition to Paddock**: 5-light starting gantry countdown wipe transitioning smoothly into the interactive dashboard.
-   - **Controls**: "Skip Intro" button, "Replay Intro" anytime in Settings, localStorage memory, and reduced-motion accessibility fallback.
-
-2. **Car Studio (Interactive 3D F1 Car Customizer)**:
-   - Real-time 3D Formula 1 ground-effect car rendered via Three.js.
-   - Full 360° orbit rotation, multi-angle camera presets (3/4 Iso, Front, Side, Rear, Top), and smooth camera transitions.
-   - 17 customizable components including Monocoque body, front and rear wings, nose cone, sidepods, engine cover, venturi floor diffuser, wheel rims, brake calipers, halo, and racing stripes.
-   - 12 fan-made livery presets (Red Bull-inspired, Ferrari-inspired, Mercedes-inspired, McLaren-inspired, Aston Martin-inspired, Williams-inspired, Alpine-inspired, Haas-inspired, Audi-inspired, Racing Bulls-inspired, Cadillac-inspired, and Custom Concept).
-   - Real-time educational aerodynamic model calculating Downforce (kgf @ 250 km/h), Drag (Cd), Cooling Efficiency, High-Speed Stability, and Cornering Balance.
-   - Save to Garage, Undo/Redo history, Duplicate, Export PNG screenshot, and JSON configuration export/import.
-
-3. **DriverZone (All 22 Drivers on the 2026 Grid)**:
-   - Full 2026 roster across 11 teams: McLaren (Norris, Piastri), Mercedes (Russell, Antonelli), Ferrari (Leclerc, Hamilton), Red Bull Racing (Verstappen, Hadjar), Williams (Albon, Sainz), Aston Martin (Alonso, Stroll), Alpine (Gasly, Colapinto), Haas (Ocon, Bearman), Racing Bulls (Lawson, Lindblad), Audi (Hülkenberg, Bortoleto), and Cadillac (Pérez, Bottas).
-   - Search by name, team, or racing number.
-   - Driver Faceoff mode: side-by-side verified comparison (championships, race wins, podiums, pole positions, career starts).
-   - "Design a car for this driver" instant bridge to Car Studio.
-
-4. **TrackMind (2026 Circuit Explorer & Learning Quizzes)**:
-   - All 24 circuits from the 2026 season calendar with original SVG layout drawings, telemetry stats, turn breakdowns, and DRS zones.
-   - Interactive Circuit Learning Mode with track quizzes, scores, and unlockable badges.
-   - Circuit-inspired liveries that launch Car Studio preconfigured with circuit themes (Monaco Sovereign Gold, Monza Velocity, Spa Titanium Ghost, Silverstone Royal Heritage, etc.).
-
-5. **GridPredict (Grand Prix Winner Challenge)**:
-   - Official prediction system for upcoming 2026 rounds (P1 Winner, P2 Runner-Up, P3, Pole Sitter, and Fastest Lap).
-   - Duplicate prevention logic ensuring unique podium drivers.
-   - Strict scoring engine: 25 pts (P1), 15 pts (P2), 10 pts (P3), 5 pts (misplaced podium driver without double-awarding), 10 pts (Pole), 10 pts (Fastest Lap).
-   - Displays "Awaiting official results" for future races without inventing provisional numbers.
-
-6. **My Garage & Personal Storage**:
-   - Manage saved cars (edit, duplicate, delete with confirmation modal).
-   - Bookmarked favourite drivers and favourite circuits.
-   - Prediction history, earned achievements, and learning progress.
-   - User Data JSON backup export and import.
-
-7. **Web Audio Synthesizer**:
-   - Built-in Web Audio API synthesizer for V6 turbo-hybrid engine acceleration, gear shifts, visor snaps, and paddock chimes without external MP3 dependencies.
+**F1 ApexLab** combines an interactive 3D Formula 1 Car Studio powered by a real **Mercedes F1 W14 GLB** model (with an experimental procedural car fallback), a 22-driver telemetry database, an interactive 24-circuit explorer, and a Grand Prix prediction engine — running 100% client-side with no backend server required.
 
 ---
 
-## 🚀 How to Run the Project in VS Code
+## Main Features
 
-1. Open the project folder in VS Code:
-   ```bash
-   cd c:\F1
-   ```
+1. **Cinematic 3D Opening Experience (`Intro.jsx`)**
+   - Dramatic dark studio turntable reveal of the **Mercedes F1 W14** with gradual key lighting, racing red/cyan edge rims, and smooth orbital camera choreography.
+   - Instant **`ENTER APEXLAB`** & **`SKIP`** controls, optional **"Skip intro on future visits"** persistence, and full `prefers-reduced-motion` accessibility support.
 
-2. Install dependencies (if not already installed):
-   ```bash
-   npm install
-   ```
+2. **3D Car Studio (`CarStudio.jsx`, `CarViewer.jsx`)**
+   - **Default Model:** Realistic **Mercedes F1 W14 GLB** (`232,202` triangles, clearcoat automotive paint shaders, micro-weave exposed carbon texture, `RoomEnvironment` PBR reflections, and independent 4-wheel spin simulation).
+   - **Fallback Switcher:** Switch anytime to the **Procedural F1** chassis (`createF1Car`) with real-time wing angle (`low`/`medium`/`high`) and sidepod morphing, plus automatic fallback if the GLB fails to load.
+   - **Livery & Material Customization:** Monocoque body, sidepods (isolated from front suspension), front wing, rear wing, halo, wheel rims/aero covers, tire rubber tint, 4 paint finishes (`matte`, `gloss`, `metallic`, `carbon`), 12 team-inspired presets, optional W14 decal hide/show toggle, Undo/Redo history, PNG capture, and JSON export/import.
+   - **Interactive Aerodynamics Model:** Educational estimation of Downforce (`kgf`), Drag (`Cd`), Cooling Efficiency (`%`), and High-Speed Stability.
 
-3. Run the development server:
-   ```bash
-   npm run dev
-   ```
-   Open your browser at `http://localhost:3000` (or the URL printed in the terminal).
+3. **DriverZone (`Drivers.jsx`)**
+   - All **22 drivers** across **11 teams** on the 2026 grid (`McLaren`, `Mercedes`, `Ferrari`, `Red Bull`, `Williams`, `Aston Martin`, `Alpine`, `Haas`, `Racing Bulls`, `Audi`, `Cadillac`).
+   - Instant search, team filter, Telemetry Profile modals, Head-to-Head statistical comparison with visual bars, and *"Design Car for this Driver"* studio bridge.
 
-4. Run unit tests for the scoring engine:
-   ```bash
-   npm test
-   ```
+4. **TrackMind (`TrackMind.jsx`)**
+   - All **24 circuits** on the 2026 calendar with vector track maps, braking/turn telemetry guides, DRS counts, lap records, mastery filters, interactive circuit quizzes, and circuit-themed livery triggers.
 
-5. Build for production (static hosting ready):
-   ```bash
-   npm run build
-   ```
-   The production-ready static files are generated in the `dist/` directory.
+5. **GridPredict LIVE (`Challenges.jsx`)**
+   - Predict P1 Winner, P2, P3, Pole Sitter, and Fastest Lap per Grand Prix round with duplicate-driver validation and strict point scoring (`25 / 15 / 10 / 5 / 10 / 10`).
+   - Displays *"Awaiting Official Results"* honestly for upcoming rounds without fabricating outcomes.
 
----
+6. **My Garage & Achievements (`MyGarage.jsx`)**
+   - Color-tinted SVG car cards for saved builds (`W14 GLB` & `Procedural`), bookmarked drivers & circuits, scored prediction history, **8 unlockable badges** with XP progress bar, and full JSON user-data backup/restore.
 
-## 🌐 Which Features Work Entirely Offline
-
-**100% of the application works offline.**  
-ApexLab is architected as a pure frontend single-page application with zero reliance on remote backend servers:
-- **3D Graphics**: Procedurally generated Three.js WebGL geometry, materials, shaders, and textures.
-- **Audio**: Synthesized in real-time via the browser's native Web Audio API oscillators.
-- **Data Persistence**: Managed locally in the user's browser using versioned `localStorage`.
-- **Static Hosting**: Deployable directly to GitHub Pages, AWS Amplify, Vercel, or Netlify without Node.js backend servers, Express APIs, or custom databases.
+7. **Settings & Synthesized Web Audio (`Settings.jsx`, `audio.js`)**
+   - Profile preferences, cinematic replay/skip toggles, reduced-motion mode, and Web Audio API synthesizer for engine revs, gear shifts, UI clicks, and paddock chimes.
 
 ---
 
-## 📂 Bundled Datasets
+## Technology Stack
 
-All datasets are decoupled into dedicated maintainable files in `src/data/`:
-- `src/data/teams.js`: All 11 Formula 1 teams (including Audi and Cadillac), colors, headquarters, power units, and statistics.
-- `src/data/drivers.js`: Complete 22-driver grid for the 2026 season with verified bios, career wins, poles, podiums, and championship records.
-- `src/data/circuits.js`: 24 Grand Prix tracks with verified lengths, turns, lap records, characteristics, and custom SVG track drawings.
-- `src/data/raceCalendar.js`: 2026 season rounds, statuses (`completed`, `open`, `upcoming`), and deadlines.
-- `src/data/raceResults.js`: Verified official race results for completed rounds.
-- `src/data/designPresets.js`: 12 fan-made aerodynamic car design presets.
-- `src/data/achievements.js`: Unlockable achievement badges with criteria and XP awards.
+- **Frontend Framework:** React `18.3` + Vite `6`
+- **3D Rendering:** Three.js `0.170` (`GLTFLoader`, `DRACOLoader`, `OrbitControls`, `RoomEnvironment`)
+- **UI & Styling:** Custom CSS Design Tokens (`tokens.css`, `index.css`) with lightweight glassmorphism & `lucide-react` icons
+- **Feedback & Audio:** `canvas-confetti` + native Web Audio API
+- **Persistence & Testing:** Browser `localStorage` (`apexlab_v1_*`) + Node unit tests (`test/predictionScoring.test.js`)
 
 ---
 
-## 🛠️ How to Update Race Data
+## Project Folder Structure
 
-To update race results or adjust the race calendar as the season unfolds:
-
-1. **Update Race Calendar Status**:
-   In [`src/data/raceCalendar.js`](src/data/raceCalendar.js), change a round's status from `'open'` to `'completed'`:
-   ```javascript
-   {
-     round: 3,
-     id: 'round-3-melbourne',
-     status: 'completed',
-     hasVerifiedResults: true
-   }
-   ```
-
-2. **Add Verified Race Results**:
-   In [`src/data/raceResults.js`](src/data/raceResults.js), add the official FIA classification:
-   ```javascript
-   'round-3-melbourne': {
-     round: 3,
-     raceName: 'Australian Grand Prix 2026',
-     winnerId: 'norris',
-     secondId: 'leclerc',
-     thirdId: 'piastri',
-     poleSitterId: 'norris',
-     fastestLapId: 'piastri',
-     verifiedDate: '2026-03-22',
-     officialNotes: 'Official FIA classification following 58 laps at Albert Park.'
-   }
-   ```
-   The GridPredict scoring engine will immediately evaluate all user predictions against these results upon browser reload!
+```text
+F1/
+├── public/
+│   ├── draco/                  # Local Three.js Draco WASM decoders
+│   └── models/
+│       └── car/
+│           └── mercedes-w14.glb
+├── src/
+│   ├── components/
+│   │   ├── ui/                 # Reusable Button, Card, FormControls, PageHeader, MotorsportVisuals
+│   │   ├── CarViewer.jsx       # Three.js OrbitControls studio canvas + W14 / procedural switch
+│   │   ├── CircuitCard.jsx
+│   │   ├── DriverCard.jsx
+│   │   ├── Modal.jsx
+│   │   └── Navbar.jsx
+│   ├── data/                   # 2026 drivers, teams, circuits, race calendar, results, presets, achievements
+│   ├── pages/                  # Intro, Dashboard, CarStudio, Drivers, TrackMind, Challenges, MyGarage, Settings
+│   ├── services/               # achievementService, predictionService, storageService
+│   ├── styles/                 # tokens.css & index.css
+│   ├── utils/                  # mercedesW14GLB.js, f1Car3D.js, audio.js
+│   ├── App.jsx
+│   └── main.jsx
+├── test/
+│   └── predictionScoring.test.js
+├── .gitignore
+├── ASSETS_LICENSES.md
+├── index.html
+├── package.json
+└── vite.config.js
+```
 
 ---
 
-## ⚠️ Notes & Disclaimers
+## Installation & Running Locally
 
-- **Educational Aerodynamics Model**: The aerodynamic downforce and drag numbers in Car Studio are illustrative estimates for educational gameplay and do not represent computational fluid dynamics (CFD) wind-tunnel software.
-- **Fan Project**: ApexLab is an independent fan experience and is not affiliated with Formula 1, the FIA, Red Bull Racing, or any official racing team.
+### Prerequisites
+- Node.js `18+` and `npm`
+
+### Setup & Commands
+
+```bash
+# 1. Clone the repository
+git clone <your-repo-url>
+cd F1
+
+# 2. Install dependencies
+npm install
+
+# 3. Start local development server (http://localhost:3000)
+npm run dev
+
+# 4. Run prediction scoring unit tests
+npm test
+
+# 5. Build production bundle (outputs to dist/)
+npm run build
+
+# 6. Preview production build locally
+npm run preview
+```
+
+---
+
+## Screenshots
+
+> Add your final showcase captures here before publishing to GitHub:
+
+- `![F1 ApexLab Cinematic Intro](./docs/screenshots/intro-w14.png)` *(Placeholder — Mercedes W14 3D opening showcase)*
+- `![3D Car Studio - Mercedes W14](./docs/screenshots/car-studio.png)` *(Placeholder — Car Studio livery customization & studio view)*
+- `![Dashboard & Telemetry](./docs/screenshots/dashboard.png)` *(Placeholder — 2026 Paddock Dashboard)*
+- `![Drivers & TrackMind](./docs/screenshots/drivers-trackmind.png)` *(Placeholder — DriverZone & TrackMind circuit explorer)*
+- `![GridPredict & My Garage](./docs/screenshots/gridpredict-garage.png)` *(Placeholder — Race predictions & saved garage builds)*
+
+---
+
+## Credits & Third-Party Asset Attribution
+
+- **3D Car Model:** *"Mercedes F1 W14 [FREE!!]"* (`https://sketchfab.com/3d-models/mercedes-f1-w14-free-26fda66f3e8a48d5a636056f8a64e299`) by **`3dblender_1`** (`https://sketchfab.com/3dblender_1`), licensed under **Creative Commons Attribution 4.0 (`CC BY 4.0`)** (`http://creativecommons.org/licenses/by/4.0/`). Modified/prepared (`mercedes-w14.glb`) to isolate sidepod paint from front suspension and tag sponsor decal nodes for ApexLab customization. See [ASSETS_LICENSES.md](ASSETS_LICENSES.md) for complete details.
+- **3D Compression Decoders:** Google Draco GLTF decoders bundled via `three@0.170.0` (Apache-2.0).
+
+---
+
+## Disclaimer
+
+ApexLab is an independent educational/fan project and is not affiliated with Formula 1, the FIA, Mercedes-AMG Petronas Formula One Team, or any official racing teams or sponsors.
