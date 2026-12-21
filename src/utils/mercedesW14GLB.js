@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { resolveW14ComponentId } from '../data/carComponents';
 
 const W14_GLB_URL = '/models/car/mercedes-w14.glb';
 
@@ -94,7 +95,18 @@ export function loadMercedesW14(initialConfig = {}, onProgress) {
           const allMaterials = new Set();
           const decalNodes = [];
           const wheelNodes = [];
+          const componentTargets = {};
           const carbonTex = createCarbonWeaveTexture();
+
+          const resolveAncestorComponentId = (obj) => {
+            let cur = obj;
+            while (cur && cur !== root) {
+              const cid = resolveW14ComponentId(cur.name);
+              if (cid) return cid;
+              cur = cur.parent;
+            }
+            return null;
+          };
 
           const pushSlot = (slotArr, mat) => {
             if (!mat || slotArr.some((item) => item.mat === mat)) return;
@@ -163,6 +175,10 @@ export function loadMercedesW14(initialConfig = {}, onProgress) {
           let clonedSidepodMat = null;
 
           root.traverse((obj) => {
+            const componentId = resolveAncestorComponentId(obj);
+            if (componentId) {
+              obj.userData.componentId = componentId;
+            }
             if (obj.userData?.isSponsorDecal) {
               decalNodes.push(obj);
             }
@@ -176,6 +192,10 @@ export function loadMercedesW14(initialConfig = {}, onProgress) {
             }
 
             if (!obj.isMesh) return;
+            if (componentId && !obj.userData?.isSponsorDecal) {
+              if (!componentTargets[componentId]) componentTargets[componentId] = [];
+              componentTargets[componentId].push(obj);
+            }
             obj.castShadow = true;
             obj.receiveShadow = true;
 
@@ -316,7 +336,73 @@ export function loadMercedesW14(initialConfig = {}, onProgress) {
             });
           };
 
+          const highlightFillMat = new THREE.MeshBasicMaterial({
+            color: 0x00d2be,
+            transparent: true,
+            opacity: 0.24,
+            depthWrite: false,
+            polygonOffset: true,
+            polygonOffsetFactor: -2,
+            polygonOffsetUnits: -2
+          });
+          const highlightWireMat = new THREE.MeshBasicMaterial({
+            color: 0x5efce8,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.16,
+            depthWrite: false
+          });
+          let activeOverlays = [];
+          let activeComponentId = null;
+
+          const clearHighlights = () => {
+            activeOverlays.forEach((overlay) => {
+              if (overlay.parent) overlay.parent.remove(overlay);
+            });
+            activeOverlays = [];
+          };
+
+          const setSelectedComponent = (componentId) => {
+            const nextId = componentId || null;
+            if (activeComponentId === nextId) return;
+            activeComponentId = nextId;
+            clearHighlights();
+            if (!nextId) return;
+
+            const targets = componentTargets[nextId] || [];
+            targets.forEach((targetMesh) => {
+              if (!targetMesh.geometry) return;
+              const fillOverlay = new THREE.Mesh(targetMesh.geometry, highlightFillMat);
+              fillOverlay.userData.isExplorerOverlay = true;
+              fillOverlay.renderOrder = 2;
+              fillOverlay.raycast = () => {};
+
+              const wireOverlay = new THREE.Mesh(targetMesh.geometry, highlightWireMat);
+              wireOverlay.userData.isExplorerOverlay = true;
+              wireOverlay.renderOrder = 3;
+              wireOverlay.raycast = () => {};
+
+              targetMesh.add(fillOverlay);
+              targetMesh.add(wireOverlay);
+              activeOverlays.push(fillOverlay, wireOverlay);
+            });
+          };
+
+          const getComponentFocus = (componentId) => {
+            const targets = componentTargets[componentId];
+            if (!targets || targets.length === 0) return null;
+            root.updateMatrixWorld(true);
+            const box = new THREE.Box3();
+            targets.forEach((mesh) => box.expandByObject(mesh));
+            if (box.isEmpty()) return null;
+            return {
+              center: box.getCenter(new THREE.Vector3()),
+              size: box.getSize(new THREE.Vector3())
+            };
+          };
+
           const dispose = () => {
+            clearHighlights();
             const disposedGeoms = new Set();
             const disposedMats = new Set();
             const disposedTextures = new Set();
@@ -340,6 +426,8 @@ export function loadMercedesW14(initialConfig = {}, onProgress) {
                 m.dispose();
               });
             });
+            highlightFillMat.dispose();
+            highlightWireMat.dispose();
             carbonTex.dispose();
             dracoLoader.dispose();
           };
@@ -351,6 +439,8 @@ export function loadMercedesW14(initialConfig = {}, onProgress) {
             decalCount: decalNodes.length,
             updateConfig,
             spinWheels,
+            setSelectedComponent,
+            getComponentFocus,
             dispose
           });
         } catch (err) {

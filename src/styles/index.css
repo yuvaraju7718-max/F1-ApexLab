@@ -1895,6 +1895,183 @@ a {
 }
 
 /* ==========================================================================
+   3D CAR COMPONENT EXPLORER
+   ========================================================================== */
+
+.apx-explorer-layout {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 336px;
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+.apx-explorer-nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 540px;
+}
+
+.apx-explorer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  max-height: 410px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.apx-comp-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.55);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), transform var(--ease-fast);
+}
+
+.apx-comp-btn:hover {
+  border-color: rgba(0, 210, 190, 0.45);
+  background: rgba(0, 210, 190, 0.08);
+}
+
+.apx-comp-btn.is-active {
+  border-color: var(--accent-cyan);
+  background: linear-gradient(135deg, rgba(0, 210, 190, 0.16), rgba(225, 6, 0, 0.06));
+  box-shadow: 0 0 0 1px rgba(0, 210, 190, 0.25);
+}
+
+.apx-comp-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-default);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+
+.apx-comp-btn.is-active .apx-comp-code {
+  background: rgba(0, 210, 190, 0.18);
+  border-color: rgba(0, 210, 190, 0.55);
+  color: var(--accent-cyan);
+}
+
+.apx-comp-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.apx-comp-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apx-comp-cat {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apx-comp-chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform var(--ease-fast), color var(--ease-fast);
+}
+
+.apx-comp-btn.is-active .apx-comp-chevron {
+  color: var(--accent-cyan);
+  transform: translateX(2px);
+}
+
+.apx-explorer-stage {
+  height: 100%;
+  min-height: 540px;
+}
+
+.apx-explorer-stage .apx-hud-top-right {
+  max-width: calc(100% - 2 * var(--space-4));
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.apx-explorer-info {
+  display: flex;
+  flex-direction: column;
+  min-height: 540px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.apx-diagram-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(7, 9, 15, 0.72);
+  border: 1px solid var(--border-subtle);
+}
+
+.apx-diagram-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.apx-explorer-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.apx-explorer-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apx-explorer-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  flex: 1;
+  padding: var(--space-3) var(--space-2);
+}
+
+.apx-explorer-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: rgba(0, 210, 190, 0.12);
+  border: 1px solid rgba(0, 210, 190, 0.35);
+}
+
+/* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
 
@@ -1907,6 +2084,14 @@ a {
   }
   .apx-grid--4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .apx-explorer-layout {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+  .apx-explorer-info {
+    grid-column: 1 / -1;
+    min-height: auto;
+    max-height: none;
   }
 }
 
@@ -1930,6 +2115,26 @@ a {
   }
   .apx-grid--2-1 > :first-child {
     grid-column: 1 / -1;
+  }
+  .apx-explorer-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .apx-explorer-nav {
+    min-height: auto;
+    order: 2;
+  }
+  .apx-explorer-stage {
+    order: 1;
+    height: 440px;
+    min-height: 400px;
+  }
+  .apx-explorer-info {
+    order: 3;
+  }
+  .apx-explorer-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: none;
   }
 }
 
@@ -1972,6 +2177,14 @@ a {
   }
   .apx-stage--compact {
     height: 350px;
+  }
+  .apx-explorer-stage {
+    height: 380px;
+    min-height: 360px;
+  }
+  .apx-explorer-list,
+  .apx-explorer-specs {
+    grid-template-columns: minmax(0, 1fr);
   }
   .apx-hud-top-right {
     top: auto;

@@ -8,9 +8,16 @@ import {
   Redo,
   Check,
   Info,
-  Car
+  Car,
+  Compass,
+  Sliders,
+  X,
+  ChevronRight,
+  Crosshair
 } from 'lucide-react';
 import CarViewer from '../components/CarViewer';
+import { ComponentDiagram } from '../components/ui/ComponentDiagram';
+import { F1_CAR_COMPONENTS, getCarComponentById } from '../data/carComponents';
 import { DESIGN_PRESETS } from '../data/designPresets';
 import { storageService } from '../services/storageService';
 import { evaluateAchievements } from '../services/achievementService';
@@ -18,7 +25,7 @@ import { f1Audio } from '../utils/audio';
 import confetti from 'canvas-confetti';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Button, IconButton } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
+import { Card, Badge } from '../components/ui/Card';
 import { Input, ColorField } from '../components/ui/FormControls';
 
 const COMPONENT_CATEGORIES = [
@@ -40,10 +47,33 @@ export default function CarStudio({ initialPreset = null }) {
   });
 
   const [activeCategory, setActiveCategory] = useState('chassis');
+  const [studioMode, setStudioMode] = useState('customize');
+  const [selectedComponentId, setSelectedComponentId] = useState(null);
+  const [resetViewToken, setResetViewToken] = useState(0);
   const [history, setHistory] = useState([carConfig]);
   const [historyIndex, setHistoryIndex] = useState(0);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [isFavorite] = useState(false);
+
+  const selectedComponent = getCarComponentById(selectedComponentId);
+  const exploreMode = studioMode === 'explore';
+
+  useEffect(() => {
+    if (!exploreMode) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && selectedComponentId) {
+        setSelectedComponentId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [exploreMode, selectedComponentId]);
+
+  const handleResetExplorerView = () => {
+    f1Audio.playClick();
+    setSelectedComponentId(null);
+    setResetViewToken((prev) => prev + 1);
+  };
 
   useEffect(() => {
     if (initialPreset) {
@@ -237,53 +267,296 @@ export default function CarStudio({ initialPreset = null }) {
         }
       />
 
-      {/* 3D Chassis Mode Selector (Realistic GLB vs Procedural Fallback) */}
-      <div className="apx-between" style={{ flexWrap: 'wrap', gap: '10px' }}>
-        <div className="apx-row" style={{ gap: '8px', flexWrap: 'wrap' }}>
-          <span className="apx-label" style={{ margin: 0 }}>3D Chassis Model:</span>
-          <div className="apx-segmented" role="group" aria-label="Select 3D car model">
-            <Button
-              size="sm"
-              variant={modelMode === 'mercedes-w14' ? 'primary' : 'ghost'}
-              onClick={() => {
-                f1Audio.playClick();
-                setModelMode('mercedes-w14');
-              }}
-            >
-              Mercedes W14
-            </Button>
-            <Button
-              size="sm"
-              variant={modelMode === 'procedural' ? 'cyan' : 'ghost'}
-              onClick={() => {
-                f1Audio.playClick();
-                setModelMode('procedural');
-              }}
-            >
-              Procedural F1
-            </Button>
+      {/* 3D Chassis Mode & Studio Mode Toolbar */}
+      <div className="apx-between" style={{ flexWrap: 'wrap', gap: '12px' }}>
+        <div className="apx-row" style={{ gap: '16px', flexWrap: 'wrap' }}>
+          <div className="apx-row" style={{ gap: '8px', flexWrap: 'wrap' }}>
+            <span className="apx-label" style={{ margin: 0 }}>Studio Mode:</span>
+            <div className="apx-segmented" role="group" aria-label="Select studio mode">
+              <Button
+                size="sm"
+                variant={!exploreMode ? 'primary' : 'ghost'}
+                onClick={() => {
+                  f1Audio.playClick();
+                  setStudioMode('customize');
+                }}
+              >
+                <Sliders size={13} />
+                <span>Livery Studio</span>
+              </Button>
+              <Button
+                size="sm"
+                variant={exploreMode ? 'cyan' : 'ghost'}
+                onClick={() => {
+                  f1Audio.playClick();
+                  setStudioMode('explore');
+                }}
+              >
+                <Compass size={13} />
+                <span>Explore Components</span>
+              </Button>
+            </div>
+          </div>
+
+          <div className="apx-row" style={{ gap: '8px', flexWrap: 'wrap' }}>
+            <span className="apx-label" style={{ margin: 0 }}>3D Chassis Model:</span>
+            <div className="apx-segmented" role="group" aria-label="Select 3D car model">
+              <Button
+                size="sm"
+                variant={modelMode === 'mercedes-w14' ? 'primary' : 'ghost'}
+                onClick={() => {
+                  f1Audio.playClick();
+                  setModelMode('mercedes-w14');
+                }}
+              >
+                Mercedes W14
+              </Button>
+              <Button
+                size="sm"
+                variant={modelMode === 'procedural' ? 'cyan' : 'ghost'}
+                onClick={() => {
+                  f1Audio.playClick();
+                  setModelMode('procedural');
+                }}
+              >
+                Procedural F1
+              </Button>
+            </div>
           </div>
         </div>
         <span className="apx-muted" style={{ fontSize: '0.75rem' }}>
-          {modelMode === 'mercedes-w14'
+          {exploreMode
+            ? 'Click any component directly on the 3D chassis or select from the index'
+            : modelMode === 'mercedes-w14'
             ? 'Realistic GLB with independent 4-wheel spin & split body/suspension materials'
             : 'Experimental procedural geometry with live wing angle & sidepod morphing'}
         </span>
       </div>
 
-      {/* Main 3D Viewport */}
-      <div className="apx-stage">
-        <CarViewer
-          carConfig={carConfig}
-          modelMode={modelMode}
-          onModelStatusChange={(status) => {
-            if (status === 'fallback') setModelMode('procedural');
-          }}
-          onExportPng={() => {
-            evaluateAchievements();
-          }}
-        />
-      </div>
+      {/* Main 3D Viewport (Standalone or 3-Column Engineering Explorer) */}
+      {exploreMode ? (
+        <div className="apx-explorer-layout">
+          {/* Left Panel: Component Navigation Index */}
+          <Card className="apx-explorer-nav" padding="sm">
+            <div className="apx-between" style={{ gap: '8px', marginBottom: '6px' }}>
+              <span className="apx-eyebrow">Components</span>
+              <Badge variant={selectedComponent ? 'cyan' : 'neutral'}>
+                {selectedComponent ? selectedComponent.code : `${F1_CAR_COMPONENTS.length} PARTS`}
+              </Badge>
+            </div>
+            <p className="apx-muted" style={{ fontSize: '0.75rem', marginBottom: '10px', lineHeight: 1.4 }}>
+              Select a car component to explore, or click directly on the 3D model.
+            </p>
+
+            <div className="apx-explorer-list" role="listbox" aria-label="F1 car components">
+              {F1_CAR_COMPONENTS.map((comp) => {
+                const isSelected = selectedComponentId === comp.id;
+                return (
+                  <button
+                    key={comp.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    className={`apx-comp-btn ${isSelected ? 'is-active' : ''}`}
+                    onClick={() => {
+                      f1Audio.playClick();
+                      setSelectedComponentId(isSelected ? null : comp.id);
+                    }}
+                  >
+                    <span className="apx-comp-code">{comp.code}</span>
+                    <span className="apx-comp-meta">
+                      <span className="apx-comp-name">{comp.name}</span>
+                      <span className="apx-comp-cat">{comp.category}</span>
+                    </span>
+                    <ChevronRight size={14} className="apx-comp-chevron" />
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="apx-row" style={{ gap: '8px', marginTop: '10px' }}>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={!selectedComponentId}
+                onClick={() => {
+                  f1Audio.playClick();
+                  setSelectedComponentId(null);
+                }}
+                style={{ flex: 1 }}
+              >
+                <X size={13} />
+                <span>Deselect</span>
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={handleResetExplorerView}
+                style={{ flex: 1 }}
+              >
+                <RotateCcw size={13} />
+                <span>Reset View</span>
+              </Button>
+            </div>
+          </Card>
+
+          {/* Center Stage: Interactive 3D Car Viewer */}
+          <div className="apx-stage apx-explorer-stage">
+            <CarViewer
+              carConfig={carConfig}
+              modelMode={modelMode}
+              exploreMode={true}
+              selectedComponent={selectedComponentId}
+              onSelectComponent={setSelectedComponentId}
+              resetViewToken={resetViewToken}
+              onModelStatusChange={(status) => {
+                if (status === 'fallback') setModelMode('procedural');
+              }}
+              onExportPng={() => {
+                evaluateAchievements();
+              }}
+            />
+          </div>
+
+          {/* Right Panel: Engineering Component Information */}
+          <Card className="apx-explorer-info" padding="md">
+            {selectedComponent ? (
+              <div className="apx-stack" style={{ gap: '12px' }}>
+                <div className="apx-between" style={{ alignItems: 'flex-start', gap: '8px' }}>
+                  <div>
+                    <div className="apx-row" style={{ gap: '6px', marginBottom: '4px' }}>
+                      <Badge variant="cyan">{selectedComponent.code}</Badge>
+                      <span className="apx-eyebrow">{selectedComponent.category}</span>
+                    </div>
+                    <h2 className="font-racing" style={{ fontSize: '1.05rem', margin: 0, color: '#fff' }}>
+                      {selectedComponent.name}
+                    </h2>
+                  </div>
+                  <IconButton
+                    onClick={() => {
+                      f1Audio.playClick();
+                      setSelectedComponentId(null);
+                    }}
+                    title="Clear component selection"
+                    aria-label="Clear component selection"
+                  >
+                    <X size={15} />
+                  </IconButton>
+                </div>
+
+                <ComponentDiagram componentId={selectedComponent.id} />
+
+                <div className="apx-explorer-sections">
+                  <div>
+                    <div className="apx-label" style={{ marginBottom: '4px', color: 'var(--accent-cyan)' }}>
+                      Main Purpose
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', lineHeight: 1.5, color: 'var(--text-primary)' }}>
+                      {selectedComponent.purpose}
+                    </p>
+                  </div>
+
+                  <div>
+                    <div className="apx-label" style={{ marginBottom: '4px' }}>
+                      How It Works
+                    </div>
+                    <p className="apx-muted" style={{ margin: 0, fontSize: '0.8rem', lineHeight: 1.5 }}>
+                      {selectedComponent.howItWorks}
+                    </p>
+                  </div>
+
+                  <div>
+                    <div className="apx-label" style={{ marginBottom: '4px' }}>
+                      Importance in F1 Racing
+                    </div>
+                    <p className="apx-muted" style={{ margin: 0, fontSize: '0.8rem', lineHeight: 1.5 }}>
+                      {selectedComponent.importance}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="apx-explorer-specs">
+                  {selectedComponent.specs.map((spec) => (
+                    <div key={spec.label} className="apx-inset" style={{ padding: '8px 10px' }}>
+                      <div className="apx-label" style={{ fontSize: '0.62rem', marginBottom: '2px' }}>
+                        {spec.label}
+                      </div>
+                      <div className="font-mono" style={{ fontSize: '0.76rem', color: '#fff', fontWeight: 600 }}>
+                        {spec.value}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="apx-inset" style={{ padding: '9px 11px', borderColor: 'rgba(0, 210, 190, 0.22)' }}>
+                  <div className="apx-row" style={{ gap: '6px', marginBottom: '3px' }}>
+                    <Info size={13} style={{ color: 'var(--accent-cyan)', flexShrink: 0 }} />
+                    <span className="apx-label" style={{ margin: 0, fontSize: '0.64rem', color: 'var(--accent-cyan)' }}>
+                      3D Mesh Mapping Note
+                    </span>
+                  </div>
+                  <p className="apx-muted" style={{ margin: 0, fontSize: '0.73rem', lineHeight: 1.45 }}>
+                    {selectedComponent.modelNote}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="apx-explorer-empty">
+                <div className="apx-explorer-empty-icon">
+                  <Crosshair size={24} style={{ color: 'var(--accent-cyan)' }} />
+                </div>
+                <h2 className="font-racing" style={{ fontSize: '1rem', margin: 0, color: '#fff' }}>
+                  Select a car component to explore
+                </h2>
+                <p className="apx-muted" style={{ fontSize: '0.8rem', lineHeight: 1.5, margin: 0 }}>
+                  Click directly on any aerodynamic wing, wheel assembly, halo, sidepod, engine cover, or chassis section in the 3D viewport — or pick from the component list on the left.
+                </p>
+
+                <div style={{ width: '100%' }}>
+                  <ComponentDiagram componentId={null} />
+                </div>
+
+                <div style={{ width: '100%' }}>
+                  <div className="apx-label" style={{ marginBottom: '6px' }}>Quick Inspection</div>
+                  <div className="apx-row" style={{ gap: '6px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                    {['frontWing', 'halo', 'sidepods', 'rearWing'].map((quickId) => {
+                      const comp = getCarComponentById(quickId);
+                      if (!comp) return null;
+                      return (
+                        <Button
+                          key={quickId}
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => {
+                            f1Audio.playClick();
+                            setSelectedComponentId(quickId);
+                          }}
+                        >
+                          {comp.name}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+          </Card>
+        </div>
+      ) : (
+        <div className="apx-stage">
+          <CarViewer
+            carConfig={carConfig}
+            modelMode={modelMode}
+            exploreMode={false}
+            onModelStatusChange={(status) => {
+              if (status === 'fallback') setModelMode('procedural');
+            }}
+            onExportPng={() => {
+              evaluateAchievements();
+            }}
+          />
+        </div>
+      )}
 
       {/* Preset Livery Inspirations */}
       <Card className="apx-stack-md">

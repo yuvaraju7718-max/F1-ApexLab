@@ -4,16 +4,19 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   Rotate3d,
+  RotateCcw,
   ZoomIn,
   ZoomOut,
   Maximize2,
   Minimize2,
   Eye,
   Flame,
-  Download
+  Download,
+  Crosshair
 } from 'lucide-react';
 import { createF1Car } from '../utils/f1Car3D';
 import { loadMercedesW14 } from '../utils/mercedesW14GLB';
+import { getCarComponentById } from '../data/carComponents';
 import { f1Audio } from '../utils/audio';
 import { Button, IconButton } from './ui/Button';
 import { Badge } from './ui/Card';
@@ -66,11 +69,126 @@ function disposeObjectTree(root) {
   });
 }
 
+function isObjectVisibleInTree(obj) {
+  let cur = obj;
+  while (cur) {
+    if (cur.visible === false) return false;
+    cur = cur.parent;
+  }
+  return true;
+}
+
+function resolveHitComponentId(obj) {
+  let cur = obj;
+  while (cur) {
+    if (cur.userData?.componentId) return cur.userData.componentId;
+    cur = cur.parent;
+  }
+  return null;
+}
+
+function attachProceduralExplorer(proc) {
+  if (!proc?.mesh || !proc?.materials) return proc;
+  const targets = {};
+  const wheelIds = ['wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'];
+  (proc.wheels || []).forEach((wg, idx) => {
+    const cid = wheelIds[idx];
+    if (!cid) return;
+    targets[cid] = [];
+    wg.traverse((obj) => {
+      obj.userData.componentId = cid;
+      if (obj.isMesh) targets[cid].push(obj);
+    });
+  });
+
+  const matToCid = new Map([
+    [proc.materials.frontWing, 'frontWing'],
+    [proc.materials.rearWing, 'rearWing'],
+    [proc.materials.halo, 'halo'],
+    [proc.materials.sidepods, 'sidepods'],
+    [proc.materials.engineCover, 'engineCover'],
+    [proc.materials.body, 'noseChassis'],
+    [proc.materials.nose, 'noseChassis']
+  ]);
+
+  proc.mesh.traverse((obj) => {
+    if (!obj.isMesh || obj.userData.componentId) return;
+    const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+    const cid = matToCid.get(mat);
+    if (cid) {
+      obj.userData.componentId = cid;
+      if (!targets[cid]) targets[cid] = [];
+      targets[cid].push(obj);
+    }
+  });
+
+  const fillMat = new THREE.MeshBasicMaterial({
+    color: 0x00d2be,
+    transparent: true,
+    opacity: 0.24,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2
+  });
+  let overlays = [];
+  let activeId = null;
+
+  const clearHighlights = () => {
+    overlays.forEach((overlay) => {
+      if (overlay.parent) overlay.parent.remove(overlay);
+    });
+    overlays = [];
+  };
+
+  proc.setSelectedComponent = (id) => {
+    const nextId = id || null;
+    if (activeId === nextId) return;
+    activeId = nextId;
+    clearHighlights();
+    if (!nextId) return;
+    (targets[nextId] || []).forEach((mesh) => {
+      if (!mesh.geometry) return;
+      const overlay = new THREE.Mesh(mesh.geometry, fillMat);
+      overlay.userData.isExplorerOverlay = true;
+      overlay.renderOrder = 2;
+      overlay.raycast = () => {};
+      mesh.add(overlay);
+      overlays.push(overlay);
+    });
+  };
+
+  proc.getComponentFocus = (id) => {
+    const list = targets[id];
+    if (!list || list.length === 0) return null;
+    proc.mesh.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    list.forEach((mesh) => box.expandByObject(mesh));
+    if (box.isEmpty()) return null;
+    return {
+      center: box.getCenter(new THREE.Vector3()),
+      size: box.getSize(new THREE.Vector3())
+    };
+  };
+
+  proc.dispose = () => {
+    clearHighlights();
+    fillMat.dispose();
+    disposeObjectTree(proc.mesh);
+  };
+
+  return proc;
+}
+
 export default function CarViewer({
   carConfig,
   onExportPng,
   modelMode = 'mercedes-w14',
-  onModelStatusChange
+  onModelStatusChange,
+  exploreMode = false,
+  selectedComponent = null,
+  onSelectComponent,
+  resetViewToken = 0
 }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
@@ -81,6 +199,7 @@ export default function CarViewer({
   const [isLoadingModel, setIsLoadingModel] = useState(modelMode === 'mercedes-w14');
   const [loadProgress, setLoadProgress] = useState(0);
   const [fallbackNotice, setFallbackNotice] = useState(null);
+  const [hoveredComponentId, setHoveredComponentId] = useState(null);
 
   const carConfigRef = useRef(carConfig);
   carConfigRef.current = carConfig;
@@ -90,6 +209,15 @@ export default function CarViewer({
 
   const wireframeRef = useRef(wireframe);
   wireframeRef.current = wireframe;
+
+  const exploreModeRef = useRef(exploreMode);
+  exploreModeRef.current = exploreMode;
+
+  const selectedComponentRef = useRef(selectedComponent);
+  selectedComponentRef.current = selectedComponent;
+
+  const onSelectComponentRef = useRef(onSelectComponent);
+  onSelectComponentRef.current = onSelectComponent;
 
   const sceneState = useRef({
     scene: null,
@@ -278,8 +406,76 @@ export default function CarViewer({
     };
     window.addEventListener('resize', handleResize);
 
+    // Interactive 3D component raycasting in Explore Mode
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let pointerDownPos = null;
+    let lastHoverCheck = 0;
+
+    const pickComponentAtEvent = (e) => {
+      const activeCar = sceneState.current.carInstance;
+      if (!activeCar?.mesh) return null;
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObject(activeCar.mesh, true);
+      for (const hit of hits) {
+        if (!isObjectVisibleInTree(hit.object) || hit.object.userData?.isExplorerOverlay) continue;
+        const cid = resolveHitComponentId(hit.object);
+        if (cid) return cid;
+      }
+      return null;
+    };
+
+    const handlePointerDown = (e) => {
+      if (!exploreModeRef.current || e.button !== 0) {
+        pointerDownPos = null;
+        return;
+      }
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    };
+
+    const handlePointerMove = (e) => {
+      if (!exploreModeRef.current) return;
+      const now = performance.now();
+      if (now - lastHoverCheck < 36) return;
+      lastHoverCheck = now;
+      const cid = pickComponentAtEvent(e);
+      setHoveredComponentId((prev) => (prev === cid ? prev : cid));
+    };
+
+    const handlePointerUp = (e) => {
+      if (!exploreModeRef.current || !pointerDownPos) return;
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      pointerDownPos = null;
+      if (dist > 5) return;
+      const cid = pickComponentAtEvent(e);
+      if (cid) {
+        f1Audio.playClick();
+        if (onSelectComponentRef.current) {
+          onSelectComponentRef.current(cid);
+        }
+      }
+    };
+
+    const handlePointerLeave = () => {
+      setHoveredComponentId(null);
+    };
+
+    const domElem = renderer.domElement;
+    domElem.addEventListener('pointerdown', handlePointerDown);
+    domElem.addEventListener('pointermove', handlePointerMove);
+    domElem.addEventListener('pointerup', handlePointerUp);
+    domElem.addEventListener('pointerleave', handlePointerLeave);
+
     return () => {
       window.removeEventListener('resize', handleResize);
+      domElem.removeEventListener('pointerdown', handlePointerDown);
+      domElem.removeEventListener('pointermove', handlePointerMove);
+      domElem.removeEventListener('pointerup', handlePointerUp);
+      domElem.removeEventListener('pointerleave', handlePointerLeave);
       controls.removeEventListener('start', cancelTransition);
       if (sceneState.current.animId) cancelAnimationFrame(sceneState.current.animId);
       if (sceneState.current.carInstance) {
@@ -344,10 +540,11 @@ export default function CarViewer({
 
     const mountProcedural = (notice = null) => {
       clearCurrentCar();
-      const proc = createF1Car(carConfigRef.current);
+      const proc = attachProceduralExplorer(createF1Car(carConfigRef.current));
       scene.add(proc.mesh);
       sceneState.current.carInstance = proc;
       applyWireframeAndConfig(proc);
+      proc.setSelectedComponent?.(exploreModeRef.current ? selectedComponentRef.current : null);
       setIsLoadingModel(false);
       setFallbackNotice(notice);
       if (onModelStatusChange) {
@@ -376,6 +573,7 @@ export default function CarViewer({
         scene.add(w14.mesh);
         sceneState.current.carInstance = w14;
         applyWireframeAndConfig(w14);
+        w14.setSelectedComponent?.(exploreModeRef.current ? selectedComponentRef.current : null);
         setIsLoadingModel(false);
         setFallbackNotice(null);
         if (onModelStatusChange) onModelStatusChange('mercedes-w14');
@@ -413,8 +611,7 @@ export default function CarViewer({
     }
   }, [wireframe]);
 
-  const setCameraPreset = (preset) => {
-    f1Audio.playClick();
+  const applyCameraPreset = (preset) => {
     setCameraAngle(preset);
     const { camera, controls } = sceneState.current;
     const p = CAMERA_PRESETS[preset] || CAMERA_PRESETS.iso;
@@ -423,6 +620,42 @@ export default function CarViewer({
       pos: new THREE.Vector3(...p.pos),
       target: new THREE.Vector3(...p.target)
     };
+  };
+
+  // 5. Sync Explore Component highlight & smooth camera focus
+  useEffect(() => {
+    const inst = sceneState.current.carInstance;
+    if (!exploreMode) {
+      setHoveredComponentId(null);
+      inst?.setSelectedComponent?.(null);
+      return;
+    }
+
+    inst?.setSelectedComponent?.(selectedComponent);
+    if (!selectedComponent || !inst?.getComponentFocus) return;
+
+    const focus = inst.getComponentFocus(selectedComponent);
+    if (!focus) return;
+
+    const compMeta = getCarComponentById(selectedComponent);
+    const offset = compMeta?.cameraOffset || [2.2, 1.0, 2.2];
+    const target = focus.center.clone();
+    const pos = target.clone().add(new THREE.Vector3(...offset));
+    pos.y = Math.max(0.28, pos.y);
+
+    setCameraAngle(null);
+    sceneState.current.camTransition = { pos, target };
+  }, [exploreMode, selectedComponent, modelMode, isLoadingModel]);
+
+  // 6. Trigger smooth camera reset when requested from parent
+  useEffect(() => {
+    if (!resetViewToken) return;
+    applyCameraPreset('iso');
+  }, [resetViewToken]);
+
+  const setCameraPreset = (preset) => {
+    f1Audio.playClick();
+    applyCameraPreset(preset);
   };
 
   const zoom = (direction) => {
@@ -448,12 +681,19 @@ export default function CarViewer({
     if (onExportPng) onExportPng();
   };
 
+  const hoveredComp = hoveredComponentId ? getCarComponentById(hoveredComponentId) : null;
+  const selectedComp = selectedComponent ? getCarComponentById(selectedComponent) : null;
+
   return (
     <div
       ref={containerRef}
       className={`apx-viewer-root ${isFullscreen ? 'apx-viewer-root--fullscreen' : ''}`.trim()}
     >
-      <canvas ref={canvasRef} className="apx-viewer-canvas" />
+      <canvas
+        ref={canvasRef}
+        className="apx-viewer-canvas"
+        style={{ cursor: exploreMode && hoveredComponentId ? 'pointer' : undefined }}
+      />
 
       {isLoadingModel && (
         <div
@@ -513,12 +753,42 @@ export default function CarViewer({
             {btn.label}
           </Button>
         ))}
+        {exploreMode && (
+          <Button
+            size="sm"
+            variant="cyan"
+            onClick={() => {
+              f1Audio.playClick();
+              if (onSelectComponent) onSelectComponent(null);
+              applyCameraPreset('iso');
+            }}
+            title="Reset Camera & Selection"
+          >
+            <RotateCcw size={13} />
+            <span>Reset View</span>
+          </Button>
+        )}
       </div>
 
       <div className="apx-hud-bottom">
         <div className="apx-hud-chip">
-          <Rotate3d size={14} style={{ color: 'var(--accent-red)' }} />
-          <span>ORBIT • PINCH / SCROLL TO ZOOM</span>
+          {exploreMode ? (
+            <>
+              <Crosshair size={14} style={{ color: 'var(--accent-cyan)' }} />
+              <span>
+                {hoveredComp
+                  ? `INSPECT: ${hoveredComp.name.toUpperCase()}`
+                  : selectedComp
+                  ? `SELECTED: ${selectedComp.name.toUpperCase()} • CLICK PART TO SWITCH`
+                  : 'CLICK ANY CAR COMPONENT TO INSPECT'}
+              </span>
+            </>
+          ) : (
+            <>
+              <Rotate3d size={14} style={{ color: 'var(--accent-red)' }} />
+              <span>ORBIT • PINCH / SCROLL TO ZOOM</span>
+            </>
+          )}
         </div>
 
         <div className="apx-hud-tools">
