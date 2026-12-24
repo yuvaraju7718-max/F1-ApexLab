@@ -2072,6 +2072,148 @@ a {
 }
 
 /* ==========================================================================
+   TEAM GARAGE & CONSTRUCTOR BRIEF
+   ========================================================================== */
+
+.apx-team-garage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.apx-team-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apx-team-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  border-top: 2px solid var(--team-accent, var(--border-default));
+  background: rgba(14, 20, 34, 0.56);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), transform var(--ease-fast);
+}
+
+.apx-team-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  border-top-color: var(--team-accent, var(--accent-cyan));
+  background: rgba(20, 28, 46, 0.78);
+  transform: translateY(-1px);
+}
+
+.apx-team-card.is-selected {
+  border-color: var(--accent-cyan);
+  border-top-color: var(--team-accent, var(--accent-cyan));
+  background: linear-gradient(150deg, rgba(0, 210, 190, 0.14), rgba(14, 20, 34, 0.88));
+  box-shadow: 0 0 0 1px rgba(0, 210, 190, 0.22);
+}
+
+.apx-team-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.apx-team-card__palette {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.apx-team-card__name {
+  font-family: var(--font-racing);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.apx-team-card__sub {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--text-muted);
+}
+
+.apx-team-emblem {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.apx-team-emblem__bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.apx-team-emblem__code {
+  font-family: var(--font-racing);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #fff;
+}
+
+.apx-team-brief {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(7, 9, 15, 0.62);
+  border: 1px solid var(--border-subtle);
+}
+
+.apx-team-brief__id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.apx-team-brief__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.apx-team-brief__desc {
+  margin: 0;
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.apx-team-brief__colors {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+/* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
 
@@ -2084,6 +2226,15 @@ a {
   }
   .apx-grid--4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .apx-team-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .apx-team-brief {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .apx-team-brief__desc {
+    grid-column: 1 / -1;
   }
   .apx-explorer-layout {
     grid-template-columns: 230px minmax(0, 1fr);
@@ -2171,6 +2322,18 @@ a {
   }
   .apx-grid--6 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .apx-team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .apx-team-brief {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .apx-team-brief__colors {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
   .apx-stage {
     height: 390px;

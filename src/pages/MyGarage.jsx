@@ -132,9 +132,14 @@ export default function MyGarage({ onEditCar, setActivePage }) {
                         >
                           #{car.driverNumber ?? 1}
                         </span>
-                        <div className="apx-row" style={{ gap: '6px' }}>
+                        <div className="apx-row" style={{ gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                          {car.teamName && (
+                            <Badge variant={car.isConceptLivery ? 'amber' : 'cyan'}>
+                              {car.teamName}
+                            </Badge>
+                          )}
                           <Badge variant="cyan">
-                            {car.modelMode === 'procedural' ? 'Procedural' : 'W14 GLB'}
+                            {car.modelMode === 'procedural' ? 'Procedural' : car.isConceptLivery ? 'W14 Concept' : 'W14 GLB'}
                           </Badge>
                           <Badge variant="neutral" style={{ textTransform: 'capitalize' }}>
                             {car.paintFinish || 'Matte'}

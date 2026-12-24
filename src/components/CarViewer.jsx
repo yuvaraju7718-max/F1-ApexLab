@@ -184,6 +184,7 @@ export default function CarViewer({
   carConfig,
   onExportPng,
   modelMode = 'mercedes-w14',
+  modelUrl = '/models/car/mercedes-w14.glb',
   onModelStatusChange,
   exploreMode = false,
   selectedComponent = null,
@@ -563,7 +564,7 @@ export default function CarViewer({
 
     loadMercedesW14(carConfigRef.current, (pct) => {
       if (!cancelled) setLoadProgress(pct);
-    })
+    }, modelUrl)
       .then((w14) => {
         if (cancelled) {
           w14.dispose();
@@ -587,7 +588,7 @@ export default function CarViewer({
     return () => {
       cancelled = true;
     };
-  }, [modelMode]);
+  }, [modelMode, modelUrl]);
 
   // 3. Apply live CarStudio configuration updates
   useEffect(() => {
@@ -726,13 +727,17 @@ export default function CarViewer({
             {carConfig.customName || 'APX-2026 SPEC'}
           </span>
           <Badge variant="neutral">#{carConfig.driverNumber ?? 1}</Badge>
-          <Badge variant={modelMode === 'mercedes-w14' && !fallbackNotice ? 'cyan' : 'amber'}>
-            {modelMode === 'mercedes-w14' && !fallbackNotice ? 'W14 GLB' : 'PROCEDURAL'}
+          <Badge variant={modelMode === 'mercedes-w14' && !fallbackNotice ? (carConfig.isConceptLivery ? 'amber' : 'cyan') : 'amber'}>
+            {modelMode === 'mercedes-w14' && !fallbackNotice
+              ? carConfig.isConceptLivery
+                ? 'W14 CONCEPT'
+                : 'W14 GLB'
+              : 'PROCEDURAL'}
           </Badge>
         </div>
         <div className="font-telemetry apx-muted" style={{ fontSize: '0.72rem' }}>
           {fallbackNotice ||
-            `AERO SPEC: ${carConfig.aeroConfig?.wingAngle?.toUpperCase() || 'HIGH'} DOWNFORCE | ${carConfig.paintFinish?.toUpperCase() || 'GLOSS'}`}
+            `${carConfig.teamName ? `${carConfig.teamName.toUpperCase()} • ` : ''}AERO SPEC: ${carConfig.aeroConfig?.wingAngle?.toUpperCase() || 'HIGH'} DOWNFORCE | ${carConfig.paintFinish?.toUpperCase() || 'GLOSS'}`}
         </div>
       </div>
 

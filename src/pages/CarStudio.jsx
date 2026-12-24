@@ -13,11 +13,20 @@ import {
   Sliders,
   X,
   ChevronRight,
-  Crosshair
+  Crosshair,
+  Shield,
+  Cpu
 } from 'lucide-react';
 import CarViewer from '../components/CarViewer';
 import { ComponentDiagram } from '../components/ui/ComponentDiagram';
+import { TeamEmblem } from '../components/ui/TeamEmblem';
 import { F1_CAR_COMPONENTS, getCarComponentById } from '../data/carComponents';
+import {
+  TEAM_CAR_CATALOG,
+  getTeamCarById,
+  inferTeamIdFromConfig,
+  buildCarConfigForTeam
+} from '../data/teamCars';
 import { DESIGN_PRESETS } from '../data/designPresets';
 import { storageService } from '../services/storageService';
 import { evaluateAchievements } from '../services/achievementService';
@@ -39,11 +48,18 @@ const COMPONENT_CATEGORIES = [
 
 export default function CarStudio({ initialPreset = null }) {
   const [presets] = useState(DESIGN_PRESETS);
-  const [selectedPresetId, setSelectedPresetId] = useState(initialPreset?.id || 'redbull');
+  const [selectedTeamId, setSelectedTeamId] = useState(() =>
+    initialPreset ? inferTeamIdFromConfig(initialPreset) : 'mercedes'
+  );
+  const [selectedPresetId, setSelectedPresetId] = useState(
+    initialPreset?.presetId || initialPreset?.id || 'mercedes'
+  );
   const [modelMode, setModelMode] = useState(() => initialPreset?.modelMode || 'mercedes-w14');
 
   const [carConfig, setCarConfig] = useState(() => {
-    return initialPreset ? { ...initialPreset } : { ...DESIGN_PRESETS[0] };
+    if (initialPreset) return { ...initialPreset };
+    const defaultTeam = getTeamCarById('mercedes') || TEAM_CAR_CATALOG[0];
+    return buildCarConfigForTeam(defaultTeam);
   });
 
   const [activeCategory, setActiveCategory] = useState('chassis');
@@ -55,6 +71,8 @@ export default function CarStudio({ initialPreset = null }) {
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [isFavorite] = useState(false);
 
+  const selectedTeam = getTeamCarById(selectedTeamId) || TEAM_CAR_CATALOG[0];
+  const activeModelUrl = selectedTeam?.modelSpec?.modelPath || '/models/car/mercedes-w14.glb';
   const selectedComponent = getCarComponentById(selectedComponentId);
   const exploreMode = studioMode === 'explore';
 
@@ -77,8 +95,19 @@ export default function CarStudio({ initialPreset = null }) {
 
   useEffect(() => {
     if (initialPreset) {
-      setCarConfig({ ...initialPreset });
-      setSelectedPresetId(initialPreset.presetId || initialPreset.id);
+      const resolvedTeamId = inferTeamIdFromConfig(initialPreset);
+      const resolvedTeam = getTeamCarById(resolvedTeamId);
+      setSelectedTeamId(resolvedTeamId);
+      setCarConfig({
+        ...initialPreset,
+        teamId: initialPreset.teamId || resolvedTeamId,
+        teamName: initialPreset.teamName || resolvedTeam?.shortName,
+        isConceptLivery:
+          typeof initialPreset.isConceptLivery === 'boolean'
+            ? initialPreset.isConceptLivery
+            : resolvedTeam?.isConceptLivery ?? false
+      });
+      setSelectedPresetId(initialPreset.presetId || initialPreset.id || resolvedTeamId);
       if (initialPreset.modelMode) {
         setModelMode(initialPreset.modelMode);
       }
@@ -100,6 +129,8 @@ export default function CarStudio({ initialPreset = null }) {
       f1Audio.playClick();
       const prev = history[historyIndex - 1];
       setCarConfig(prev);
+      setSelectedTeamId(inferTeamIdFromConfig(prev));
+      setSelectedPresetId(prev.presetId || inferTeamIdFromConfig(prev));
       setHistoryIndex(historyIndex - 1);
     }
   };
@@ -109,15 +140,42 @@ export default function CarStudio({ initialPreset = null }) {
       f1Audio.playClick();
       const next = history[historyIndex + 1];
       setCarConfig(next);
+      setSelectedTeamId(inferTeamIdFromConfig(next));
+      setSelectedPresetId(next.presetId || inferTeamIdFromConfig(next));
       setHistoryIndex(historyIndex + 1);
     }
+  };
+
+  const handleSelectTeam = (team) => {
+    if (!team) return;
+    f1Audio.playGearShift();
+    setSelectedTeamId(team.id);
+    setSelectedPresetId(team.id);
+    const nextConfig = {
+      ...buildCarConfigForTeam(team, carConfig),
+      id: `car_${Date.now()}`
+    };
+    updateCar(nextConfig);
   };
 
   const applyPreset = (preset) => {
     f1Audio.playGearShift();
     setSelectedPresetId(preset.id);
+    const matchingTeam = getTeamCarById(preset.id);
+    if (matchingTeam) {
+      setSelectedTeamId(matchingTeam.id);
+    }
     updateCar({
       ...preset,
+      presetId: preset.id,
+      teamId: matchingTeam ? matchingTeam.id : selectedTeamId,
+      teamName: matchingTeam ? matchingTeam.shortName : selectedTeam?.shortName,
+      isConceptLivery: matchingTeam
+        ? matchingTeam.isConceptLivery
+        : preset.id !== 'mercedes',
+      conceptLabel: matchingTeam
+        ? matchingTeam.conceptLabel
+        : 'W14-based Concept Livery',
       name: `${preset.name} (Custom)`,
       id: `car_${Date.now()}`
     });
@@ -128,7 +186,15 @@ export default function CarStudio({ initialPreset = null }) {
     storageService.saveCar({
       ...carConfig,
       modelMode,
-      name: carConfig.name || `${carConfig.customName || 'Apex'} Aero Spec`,
+      teamId: carConfig.teamId || selectedTeam.id,
+      teamName: carConfig.teamName || selectedTeam.shortName,
+      isConceptLivery:
+        typeof carConfig.isConceptLivery === 'boolean'
+          ? carConfig.isConceptLivery
+          : selectedTeam.isConceptLivery,
+      conceptLabel: carConfig.conceptLabel || selectedTeam.conceptLabel,
+      teamModelPath: carConfig.teamModelPath || activeModelUrl,
+      name: carConfig.name || `${carConfig.customName || selectedTeam.shortName} Aero Spec`,
       isFavorite
     });
 
@@ -234,9 +300,9 @@ export default function CarStudio({ initialPreset = null }) {
               <IconButton
                 onClick={() => {
                   f1Audio.playClick();
-                  setCarConfig({ ...DESIGN_PRESETS[0] });
+                  updateCar(buildCarConfigForTeam(selectedTeam, { id: carConfig.id }));
                 }}
-                title="Reset configuration"
+                title="Reset configuration to selected team defaults"
                 aria-label="Reset configuration"
               >
                 <RotateCcw size={16} />
@@ -266,6 +332,89 @@ export default function CarStudio({ initialPreset = null }) {
           </>
         }
       />
+
+      {/* Team Garage Selector & Selected Team Information Panel */}
+      <Card className="apx-team-garage" padding="sm">
+        <div className="apx-between" style={{ gap: '10px', flexWrap: 'wrap', marginBottom: '10px' }}>
+          <div className="apx-row" style={{ gap: '8px', flexWrap: 'wrap' }}>
+            <Shield size={15} style={{ color: 'var(--accent-cyan)' }} />
+            <span className="apx-eyebrow" style={{ margin: 0 }}>Team Garage</span>
+            <Badge variant={selectedTeam.isConceptLivery ? 'amber' : 'cyan'}>
+              {selectedTeam.isConceptLivery ? 'Concept Team Livery' : 'W14 Base Model'}
+            </Badge>
+          </div>
+          <span className="apx-muted" style={{ fontSize: '0.73rem' }}>
+            {selectedTeam.isConceptLivery
+              ? 'W14-based Concept Livery — applied live onto Mercedes W14 chassis geometry'
+              : 'Factory Mercedes F1 W14 3D geometry & livery configuration'}
+          </span>
+        </div>
+
+        <div className="apx-team-grid" role="radiogroup" aria-label="Select F1 constructor team">
+          {TEAM_CAR_CATALOG.map((team) => {
+            const isSelected = selectedTeam.id === team.id;
+            return (
+              <button
+                key={team.id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => handleSelectTeam(team)}
+                className={`apx-team-card ${isSelected ? 'is-selected' : ''}`.trim()}
+                style={{ '--team-accent': team.secondaryColor }}
+              >
+                <div className="apx-team-card__top">
+                  <TeamEmblem team={team} size={30} />
+                  <div className="apx-team-card__palette">
+                    <span className="apx-swatch-dot" style={{ background: team.primaryColor }} />
+                    <span className="apx-swatch-dot" style={{ background: team.secondaryColor }} />
+                    <span className="apx-swatch-dot" style={{ background: team.accentColor }} />
+                  </div>
+                </div>
+                <div className="apx-team-card__name apx-clamp-1">{team.shortName}</div>
+                <div className="apx-team-card__sub apx-clamp-1">
+                  {team.isConceptLivery ? 'W14 Concept' : 'W14 Base'}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="apx-team-brief">
+          <div className="apx-team-brief__id">
+            <TeamEmblem team={selectedTeam} size={38} />
+            <div style={{ minWidth: 0 }}>
+              <div className="apx-row" style={{ gap: '6px', flexWrap: 'wrap' }}>
+                <span className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
+                  {selectedTeam.name}
+                </span>
+                <Badge variant={selectedTeam.isConceptLivery ? 'amber' : 'cyan'}>
+                  {selectedTeam.conceptLabel}
+                </Badge>
+              </div>
+              <div className="apx-team-brief__meta">
+                <span className="apx-row" style={{ gap: '4px' }}>
+                  <Cpu size={12} style={{ color: 'var(--accent-cyan)' }} />
+                  <span>Power Unit: <strong style={{ color: '#e2e8f0' }}>{selectedTeam.engineSupplier}</strong></span>
+                </span>
+                <span>•</span>
+                <span>Base: {selectedTeam.base}</span>
+              </div>
+            </div>
+          </div>
+
+          <p className="apx-team-brief__desc">{selectedTeam.description}</p>
+
+          <div className="apx-team-brief__colors">
+            <span className="apx-label" style={{ margin: 0, fontSize: '0.62rem' }}>Team Palette</span>
+            <div className="apx-row" style={{ gap: '6px' }}>
+              <span className="apx-swatch-dot" title={`Primary: ${selectedTeam.primaryColor}`} style={{ background: selectedTeam.primaryColor }} />
+              <span className="apx-swatch-dot" title={`Secondary: ${selectedTeam.secondaryColor}`} style={{ background: selectedTeam.secondaryColor }} />
+              <span className="apx-swatch-dot" title={`Accent: ${selectedTeam.accentColor}`} style={{ background: selectedTeam.accentColor }} />
+            </div>
+          </div>
+        </div>
+      </Card>
 
       {/* 3D Chassis Mode & Studio Mode Toolbar */}
       <div className="apx-between" style={{ flexWrap: 'wrap', gap: '12px' }}>
@@ -405,6 +554,7 @@ export default function CarStudio({ initialPreset = null }) {
             <CarViewer
               carConfig={carConfig}
               modelMode={modelMode}
+              modelUrl={activeModelUrl}
               exploreMode={true}
               selectedComponent={selectedComponentId}
               onSelectComponent={setSelectedComponentId}
@@ -547,6 +697,7 @@ export default function CarStudio({ initialPreset = null }) {
           <CarViewer
             carConfig={carConfig}
             modelMode={modelMode}
+            modelUrl={activeModelUrl}
             exploreMode={false}
             onModelStatusChange={(status) => {
               if (status === 'fallback') setModelMode('procedural');
@@ -621,7 +772,7 @@ export default function CarStudio({ initialPreset = null }) {
         </div>
 
         {activeCategory === 'chassis' && (
-          <div className="apx-grid apx-grid--3 apx-fade-in">
+          <div className="apx-grid apx-grid--2 apx-fade-in">
             <ColorField
               label="Monocoque Body Color"
               hint={modelMode === 'mercedes-w14' ? 'Main chassis, nose, and engine cover paint.' : 'Main chassis survival cell paint coating.'}
@@ -633,6 +784,12 @@ export default function CarStudio({ initialPreset = null }) {
               hint={modelMode === 'mercedes-w14' ? 'Procedural car only (W14 nose uses Monocoque Body Color).' : 'Crash structure & front impact zone.'}
               value={carConfig.noseColor || carConfig.bodyColor || '#10223d'}
               onChange={(val) => updateCar({ noseColor: val })}
+            />
+            <ColorField
+              label="Accent Trim Stripe Color"
+              hint={modelMode === 'mercedes-w14' ? 'Nose & sidepod livery accent line (Material.034).' : 'Secondary livery stripe accent.'}
+              value={carConfig.accentColor || '#00d2be'}
+              onChange={(val) => updateCar({ accentColor: val })}
             />
             <div className="apx-inset apx-stack-sm">
               <label className="apx-label">Paint Finish Texture</label>

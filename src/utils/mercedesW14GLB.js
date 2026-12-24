@@ -53,7 +53,8 @@ function createCarbonWeaveTexture() {
  * Loads the prepared Mercedes F1 W14 GLB asset and adapts its materials,
  * decals, and independent wheel nodes to F1 ApexLab's CarViewer contract.
  */
-export function loadMercedesW14(initialConfig = {}, onProgress) {
+export function loadMercedesW14(initialConfig = {}, onProgress, modelUrl = W14_GLB_URL) {
+  const targetUrl = modelUrl || W14_GLB_URL;
   return new Promise((resolve, reject) => {
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('/draco/');
@@ -62,7 +63,7 @@ export function loadMercedesW14(initialConfig = {}, onProgress) {
     gltfLoader.setDRACOLoader(dracoLoader);
 
     gltfLoader.load(
-      W14_GLB_URL,
+      targetUrl,
       (gltf) => {
         try {
           const root = gltf.scene;
@@ -89,6 +90,7 @@ export function loadMercedesW14(initialConfig = {}, onProgress) {
             frontWing: [],
             rearWing: [],
             halo: [],
+            accent: [],
             wheelRim: [],
             wheelRubber: []
           };
@@ -234,6 +236,8 @@ export function loadMercedesW14(initialConfig = {}, onProgress) {
                 pushSlot(slots.rearWing, m);
               } else if (m.name === 'Material.007') {
                 pushSlot(slots.halo, m);
+              } else if (m.name === 'Material.034') {
+                pushSlot(slots.accent, m);
               } else if (m.name === 'Material.003' || m.name === 'Material.002') {
                 pushSlot(slots.wheelRim, m);
               } else if (m.name === 'Material') {
@@ -263,6 +267,7 @@ export function loadMercedesW14(initialConfig = {}, onProgress) {
             applyColorSlot(slots.frontWing, cfg.frontWingColor);
             applyColorSlot(slots.rearWing, cfg.rearWingColor);
             applyColorSlot(slots.halo, cfg.haloColor);
+            applyColorSlot(slots.accent, cfg.accentColor);
             applyColorSlot(slots.wheelRim, cfg.wheelRimColor);
             applyColorSlot(slots.wheelRubber, cfg.tireColor);
 
@@ -273,7 +278,8 @@ export function loadMercedesW14(initialConfig = {}, onProgress) {
               ...slots.engineCover,
               ...slots.frontWing,
               ...slots.rearWing,
-              ...slots.halo
+              ...slots.halo,
+              ...slots.accent
             ];
             finishSlots.forEach(({ mat }) => {
               if (finish === 'matte') {
