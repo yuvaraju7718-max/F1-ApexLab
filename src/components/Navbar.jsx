@@ -12,7 +12,8 @@ import {
   Compass,
   Target,
   Warehouse,
-  LayoutDashboard
+  LayoutDashboard,
+  Cpu
 } from 'lucide-react';
 import { f1Audio } from '../utils/audio';
 import { storageService } from '../services/storageService';
@@ -24,6 +25,7 @@ import { Badge } from './ui/Card';
 const NAV_LINKS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'carstudio', label: 'Car Studio', icon: Palette, badge: '3D', badgeTone: 'cyan' },
+  { id: 'techlab', label: 'Tech Lab', icon: Cpu },
   { id: 'drivers', label: 'Drivers', icon: Users },
   { id: 'trackmind', label: 'Tracks', icon: Compass },
   { id: 'challenges', label: 'GridPredict', icon: Target, badge: 'LIVE', badgeTone: 'red' },

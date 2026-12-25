@@ -10,7 +10,8 @@ import {
   ChevronRight,
   Shield,
   Compass,
-  Warehouse
+  Warehouse,
+  Cpu
 } from 'lucide-react';
 import { getDriverById } from '../data/drivers';
 import { getTeamById } from '../data/teams';
@@ -271,7 +272,7 @@ export default function Dashboard({ setActivePage, setSelectedDriver, setSelecte
       </section>
 
       {/* Quick Paddock Modules */}
-      <section className="apx-grid apx-grid--4">
+      <section className="apx-grid apx-grid--3">
         <Card padding="sm" hover className="apx-stack-sm">
           <div className="apx-between">
             <span className="apx-kicker">3D Studio</span>
@@ -289,6 +290,21 @@ export default function Dashboard({ setActivePage, setSelectedDriver, setSelecte
 
         <Card padding="sm" hover className="apx-stack-sm">
           <div className="apx-between">
+            <span className="apx-kicker apx-kicker--cyan">Engineering</span>
+            <Cpu size={16} style={{ color: 'var(--accent-cyan)' }} />
+          </div>
+          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
+            F1 Tech Lab
+          </div>
+          <p className="apx-muted">Explore Power Unit, Venturi aero, Pirelli 18&quot; tyres &amp; vehicle specs.</p>
+          <Button variant="ghost" size="sm" onClick={() => navigateTo('techlab')} style={{ alignSelf: 'flex-start' }}>
+            <span>Open Tech Lab</span>
+            <ArrowRight size={13} />
+          </Button>
+        </Card>
+
+        <Card padding="sm" hover className="apx-stack-sm">
+          <div className="apx-between">
             <span className="apx-kicker apx-kicker--cyan">24 Circuits</span>
             <Compass size={16} style={{ color: 'var(--accent-cyan)' }} />
           </div>
@@ -298,6 +314,21 @@ export default function Dashboard({ setActivePage, setSelectedDriver, setSelecte
           <p className="apx-muted">Inspect braking zones, DRS maps, and complete circuit quizzes.</p>
           <Button variant="ghost" size="sm" onClick={() => navigateTo('trackmind')} style={{ alignSelf: 'flex-start' }}>
             <span>Explore Circuits</span>
+            <ArrowRight size={13} />
+          </Button>
+        </Card>
+
+        <Card padding="sm" hover className="apx-stack-sm">
+          <div className="apx-between">
+            <span className="apx-kicker" style={{ color: 'var(--accent-cyan)' }}>22 Profiles</span>
+            <Users size={16} style={{ color: 'var(--accent-cyan)' }} />
+          </div>
+          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
+            2026 Drivers Grid
+          </div>
+          <p className="apx-muted">Compare career race stats, team pairings &amp; signature liveries.</p>
+          <Button variant="ghost" size="sm" onClick={() => navigateTo('drivers')} style={{ alignSelf: 'flex-start' }}>
+            <span>View Drivers</span>
             <ArrowRight size={13} />
           </Button>
         </Card>

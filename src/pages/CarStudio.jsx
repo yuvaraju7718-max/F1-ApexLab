@@ -46,7 +46,7 @@ const COMPONENT_CATEGORIES = [
   { id: 'engineering', label: 'Aero Telemetry' }
 ];
 
-export default function CarStudio({ initialPreset = null }) {
+export default function CarStudio({ initialPreset = null, initialExplorerTarget = null }) {
   const [presets] = useState(DESIGN_PRESETS);
   const [selectedTeamId, setSelectedTeamId] = useState(() =>
     initialPreset ? inferTeamIdFromConfig(initialPreset) : 'mercedes'
@@ -86,6 +86,13 @@ export default function CarStudio({ initialPreset = null }) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [exploreMode, selectedComponentId]);
+
+  useEffect(() => {
+    if (initialExplorerTarget?.componentId) {
+      setStudioMode('explore');
+      setSelectedComponentId(initialExplorerTarget.componentId);
+    }
+  }, [initialExplorerTarget]);
 
   const handleResetExplorerView = () => {
     f1Audio.playClick();

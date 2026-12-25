@@ -3,6 +3,7 @@ import Navbar from './components/Navbar';
 import Intro from './pages/Intro';
 import Dashboard from './pages/Dashboard';
 import CarStudio from './pages/CarStudio';
+import TechLab from './pages/TechLab';
 import Drivers from './pages/Drivers';
 import TrackMind from './pages/TrackMind';
 import Challenges from './pages/Challenges';
@@ -21,13 +22,20 @@ export default function App() {
   const [activePage, setActivePage] = useState('dashboard');
   const [selectedDriverForCarStudio, setSelectedDriverForCarStudio] = useState(null);
   const [selectedCircuitLivery, setSelectedCircuitLivery] = useState(null);
+  const [explorerFocusTarget, setExplorerFocusTarget] = useState(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [activePage]);
 
+  const handleInspectComponentFromTechLab = (componentId) => {
+    setExplorerFocusTarget({ componentId, token: Date.now() });
+    setActivePage('carstudio');
+  };
+
   const handleDesignCarForDriver = (driver) => {
     f1Audio.playGearShift();
+    setExplorerFocusTarget(null);
     setSelectedDriverForCarStudio({
       id: driver.teamId,
       name: `${driver.name} Spec Livery`,
@@ -51,6 +59,7 @@ export default function App() {
 
   const handleGenerateCircuitLivery = (circuitLivery) => {
     f1Audio.playGearShift();
+    setExplorerFocusTarget(null);
     setSelectedCircuitLivery({
       ...circuitLivery,
       name: circuitLivery.name,
@@ -84,7 +93,12 @@ export default function App() {
             {activePage === 'carstudio' && (
               <CarStudio
                 initialPreset={selectedDriverForCarStudio || selectedCircuitLivery}
+                initialExplorerTarget={explorerFocusTarget}
               />
+            )}
+
+            {activePage === 'techlab' && (
+              <TechLab onInspectComponent={handleInspectComponentFromTechLab} />
             )}
 
             {activePage === 'drivers' && (
@@ -107,6 +121,7 @@ export default function App() {
               <MyGarage
                 setActivePage={setActivePage}
                 onEditCar={(car) => {
+                  setExplorerFocusTarget(null);
                   setSelectedDriverForCarStudio(car);
                   setActivePage('carstudio');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -128,6 +143,7 @@ export default function App() {
               </div>
               <div className="apx-footer-links">
                 <button type="button" onClick={() => setActivePage('carstudio')}>Car Studio</button>
+                <button type="button" onClick={() => setActivePage('techlab')}>Tech Lab</button>
                 <button type="button" onClick={() => setActivePage('drivers')}>Drivers</button>
                 <button type="button" onClick={() => setActivePage('trackmind')}>Circuits</button>
                 <button type="button" onClick={() => setActivePage('challenges')}>Predictions</button>

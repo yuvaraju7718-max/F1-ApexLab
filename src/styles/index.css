@@ -2214,12 +2214,250 @@ a {
 }
 
 /* ==========================================================================
+   F1 TECHNOLOGY LAB
+   ========================================================================== */
+
+.apx-tech-team-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.apx-tech-team-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.apx-tech-team-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px 5px 6px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.58);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), color var(--ease-fast);
+}
+
+.apx-tech-team-pill:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+.apx-tech-team-pill.is-active {
+  border-color: var(--team-accent, var(--accent-cyan));
+  background: rgba(0, 210, 190, 0.12);
+  color: #fff;
+}
+
+.apx-tech-team-supplier {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.apx-tech-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(7, 9, 15, 0.58);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.apx-tech-cats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.apx-tech-cat-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-glass);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), transform var(--ease-fast);
+}
+
+.apx-tech-cat-btn:hover {
+  border-color: rgba(0, 210, 190, 0.4);
+  transform: translateY(-1px);
+}
+
+.apx-tech-cat-btn.is-active {
+  border-color: var(--accent-cyan);
+  background: linear-gradient(155deg, rgba(0, 210, 190, 0.14), rgba(14, 20, 34, 0.88));
+  box-shadow: 0 0 0 1px rgba(0, 210, 190, 0.2);
+}
+
+.apx-tech-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.apx-tech-detail {
+  min-height: 100%;
+}
+
+.apx-tech-diagram-wrap {
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  background: rgba(7, 9, 15, 0.72);
+}
+
+.apx-tech-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes apxSvgFlow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.apx-svg-flow {
+  animation: apxSvgFlow 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apx-svg-flow {
+    animation: none;
+  }
+}
+
+.apx-tech-sub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apx-tech-sub-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.55);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast);
+}
+
+.apx-tech-sub-btn:hover {
+  border-color: rgba(0, 210, 190, 0.45);
+}
+
+.apx-tech-sub-btn.is-active {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 210, 190, 0.14);
+}
+
+.apx-tyre-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apx-tyre-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.55);
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), transform var(--ease-fast);
+}
+
+.apx-tyre-card:hover {
+  border-color: var(--tyre-color, var(--accent-cyan));
+  transform: translateY(-1px);
+}
+
+.apx-tyre-card.is-active {
+  border-color: var(--tyre-color, var(--accent-cyan));
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 1px var(--tyre-color, var(--accent-cyan));
+}
+
+.apx-tyre-ring {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 4px solid var(--accent-red);
+  background: #0b0f18;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.apx-tyre-ring--sm {
+  width: 18px;
+  height: 18px;
+  border-width: 3px;
+}
+
+.apx-tech-spec-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.apx-tech-spec-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(14, 20, 34, 0.55);
+  border: 1px solid var(--border-subtle);
+}
+
+.apx-tech-spec-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
 
 @media (max-width: 1120px) {
   .apx-countdown-pill {
     display: none;
+  }
+  .apx-tech-cats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .apx-grid--6 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2266,6 +2504,12 @@ a {
   }
   .apx-grid--2-1 > :first-child {
     grid-column: 1 / -1;
+  }
+  .apx-tech-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .apx-tyre-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .apx-explorer-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -2334,6 +2578,11 @@ a {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+  .apx-tech-cats,
+  .apx-tech-sub-grid,
+  .apx-tyre-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .apx-stage {
     height: 390px;
