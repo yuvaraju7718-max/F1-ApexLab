@@ -45,7 +45,7 @@ function statusVariant(status) {
   return 'neutral';
 }
 
-export default function TechLab({ onInspectComponent }) {
+export default function TechLab({ onInspectComponent, onOpenAeroLab }) {
   const [activeCategoryId, setActiveCategoryId] = useState('power-unit');
   const [selectedTeamId, setSelectedTeamId] = useState('mercedes');
   const [selectedItemId, setSelectedItemId] = useState('ice');
@@ -193,6 +193,20 @@ export default function TechLab({ onInspectComponent }) {
 
           {category.explorerLinks?.length > 0 && (
             <div className="apx-row" style={{ gap: '6px', flexWrap: 'wrap' }}>
+              {activeCategoryId === 'aerodynamics' && onOpenAeroLab && (
+                <Button
+                  size="sm"
+                  variant="cyan"
+                  onClick={() => {
+                    f1Audio.playGearShift();
+                    onOpenAeroLab();
+                  }}
+                >
+                  <Wind size={13} />
+                  <span>Open Aero Lab</span>
+                  <ArrowUpRight size={13} />
+                </Button>
+              )}
               {category.explorerLinks.map((link) => (
                 <Button
                   key={link.componentId}

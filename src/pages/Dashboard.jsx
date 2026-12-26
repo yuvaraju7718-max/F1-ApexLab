@@ -11,7 +11,8 @@ import {
   Shield,
   Compass,
   Warehouse,
-  Cpu
+  Cpu,
+  Wind
 } from 'lucide-react';
 import { getDriverById } from '../data/drivers';
 import { getTeamById } from '../data/teams';
@@ -272,7 +273,7 @@ export default function Dashboard({ setActivePage, setSelectedDriver, setSelecte
       </section>
 
       {/* Quick Paddock Modules */}
-      <section className="apx-grid apx-grid--3">
+      <section className="apx-grid apx-grid--auto">
         <Card padding="sm" hover className="apx-stack-sm">
           <div className="apx-between">
             <span className="apx-kicker">3D Studio</span>
@@ -299,6 +300,21 @@ export default function Dashboard({ setActivePage, setSelectedDriver, setSelecte
           <p className="apx-muted">Explore Power Unit, Venturi aero, Pirelli 18&quot; tyres &amp; vehicle specs.</p>
           <Button variant="ghost" size="sm" onClick={() => navigateTo('techlab')} style={{ alignSelf: 'flex-start' }}>
             <span>Open Tech Lab</span>
+            <ArrowRight size={13} />
+          </Button>
+        </Card>
+
+        <Card padding="sm" hover className="apx-stack-sm">
+          <div className="apx-between">
+            <span className="apx-kicker apx-kicker--cyan">DRS Simulator</span>
+            <Wind size={16} style={{ color: 'var(--accent-cyan)' }} />
+          </div>
+          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
+            Aero &amp; DRS Lab
+          </div>
+          <p className="apx-muted">Experiment with DRS rear wing states, airflow streamlines &amp; speed scaling.</p>
+          <Button variant="ghost" size="sm" onClick={() => navigateTo('aerolab')} style={{ alignSelf: 'flex-start' }}>
+            <span>Open Aero Lab</span>
             <ArrowRight size={13} />
           </Button>
         </Card>

@@ -4,6 +4,7 @@ import Intro from './pages/Intro';
 import Dashboard from './pages/Dashboard';
 import CarStudio from './pages/CarStudio';
 import TechLab from './pages/TechLab';
+import AeroLab from './pages/AeroLab';
 import Drivers from './pages/Drivers';
 import TrackMind from './pages/TrackMind';
 import Challenges from './pages/Challenges';
@@ -98,7 +99,17 @@ export default function App() {
             )}
 
             {activePage === 'techlab' && (
-              <TechLab onInspectComponent={handleInspectComponentFromTechLab} />
+              <TechLab
+                onInspectComponent={handleInspectComponentFromTechLab}
+                onOpenAeroLab={() => setActivePage('aerolab')}
+              />
+            )}
+
+            {activePage === 'aerolab' && (
+              <AeroLab
+                onOpenTechLab={() => setActivePage('techlab')}
+                onInspectComponent={handleInspectComponentFromTechLab}
+              />
             )}
 
             {activePage === 'drivers' && (
@@ -144,6 +155,7 @@ export default function App() {
               <div className="apx-footer-links">
                 <button type="button" onClick={() => setActivePage('carstudio')}>Car Studio</button>
                 <button type="button" onClick={() => setActivePage('techlab')}>Tech Lab</button>
+                <button type="button" onClick={() => setActivePage('aerolab')}>Aero Lab</button>
                 <button type="button" onClick={() => setActivePage('drivers')}>Drivers</button>
                 <button type="button" onClick={() => setActivePage('trackmind')}>Circuits</button>
                 <button type="button" onClick={() => setActivePage('challenges')}>Predictions</button>

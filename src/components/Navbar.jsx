@@ -13,7 +13,8 @@ import {
   Target,
   Warehouse,
   LayoutDashboard,
-  Cpu
+  Cpu,
+  Wind
 } from 'lucide-react';
 import { f1Audio } from '../utils/audio';
 import { storageService } from '../services/storageService';
@@ -26,6 +27,7 @@ const NAV_LINKS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'carstudio', label: 'Car Studio', icon: Palette, badge: '3D', badgeTone: 'cyan' },
   { id: 'techlab', label: 'Tech Lab', icon: Cpu },
+  { id: 'aerolab', label: 'Aero Lab', icon: Wind },
   { id: 'drivers', label: 'Drivers', icon: Users },
   { id: 'trackmind', label: 'Tracks', icon: Compass },
   { id: 'challenges', label: 'GridPredict', icon: Target, badge: 'LIVE', badgeTone: 'red' },

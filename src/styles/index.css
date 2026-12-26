@@ -2448,6 +2448,160 @@ a {
   flex-wrap: wrap;
 }
 
+.apx-grid--auto {
+  grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+}
+
+/* ==========================================================================
+   AERO & DRS LAB
+   ========================================================================== */
+
+.apx-aero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.apx-aero-zone-pill {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.58);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), color var(--ease-fast);
+}
+
+.apx-aero-zone-pill:hover {
+  border-color: rgba(0, 210, 190, 0.45);
+  color: #fff;
+}
+
+.apx-aero-zone-pill.is-active {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 210, 190, 0.14);
+  color: var(--accent-cyan);
+}
+
+.apx-range-slider {
+  width: 100%;
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+}
+
+.apx-drs-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(225, 6, 0, 0.4);
+  background: rgba(225, 6, 0, 0.1);
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast);
+}
+
+.apx-drs-switch.is-open {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 210, 190, 0.14);
+}
+
+.apx-drs-switch.is-locked {
+  border-color: var(--border-subtle);
+  background: rgba(14, 20, 34, 0.45);
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.apx-drs-pill {
+  position: relative;
+  width: 44px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(7, 9, 15, 0.85);
+  border: 1px solid var(--border-default);
+  flex-shrink: 0;
+}
+
+.apx-drs-pill__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--accent-red);
+  transition: transform 0.22s ease, background 0.22s ease;
+}
+
+.apx-drs-switch.is-open .apx-drs-pill__knob {
+  transform: translateX(22px);
+  background: var(--accent-cyan);
+}
+
+.apx-drs-flap {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apx-drs-pill__knob,
+  .apx-drs-flap {
+    transition: none;
+  }
+}
+
+.apx-drs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.apx-drs-stage {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  background: rgba(7, 9, 15, 0.78);
+}
+
+.apx-drs-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apx-drs-state-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.55);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast);
+}
+
+.apx-drs-state-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.78;
+}
+
+.apx-drs-state-card.is-closed-active {
+  border-color: rgba(225, 6, 0, 0.55);
+  background: rgba(225, 6, 0, 0.1);
+}
+
+.apx-drs-state-card.is-open-active {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 210, 190, 0.12);
+}
+
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
@@ -2505,7 +2659,8 @@ a {
   .apx-grid--2-1 > :first-child {
     grid-column: 1 / -1;
   }
-  .apx-tech-split {
+  .apx-tech-split,
+  .apx-aero-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .apx-tyre-grid {
@@ -2595,7 +2750,8 @@ a {
     min-height: 360px;
   }
   .apx-explorer-list,
-  .apx-explorer-specs {
+  .apx-explorer-specs,
+  .apx-drs-compare {
     grid-template-columns: minmax(0, 1fr);
   }
   .apx-hud-top-right {
