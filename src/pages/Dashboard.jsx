@@ -12,7 +12,9 @@ import {
   Compass,
   Warehouse,
   Cpu,
-  Wind
+  Wind,
+  Car,
+  Settings as SettingsIcon
 } from 'lucide-react';
 import { getDriverById } from '../data/drivers';
 import { getTeamById } from '../data/teams';
@@ -26,7 +28,12 @@ import { Button } from '../components/ui/Button';
 import { Card, Badge } from '../components/ui/Card';
 import { F1CarEmblem, DriverNumberCrest } from '../components/ui/MotorsportVisuals';
 
-export default function Dashboard({ setActivePage, setSelectedDriver, setSelectedCircuit }) {
+export default function Dashboard({
+  setActivePage,
+  onOpenCarStudioMode,
+  setSelectedDriver,
+  setSelectedCircuit
+}) {
   const [savedCars] = useState(storageService.getSavedCars());
   const [unlockedAchievements] = useState(storageService.getUnlockedAchievements());
   const [stats] = useState(calculateSeasonStats(storageService.getPredictions()));
@@ -44,340 +51,499 @@ export default function Dashboard({ setActivePage, setSelectedDriver, setSelecte
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openStudio = (opts) => {
+    if (onOpenCarStudioMode) {
+      onOpenCarStudioMode(opts);
+    } else {
+      navigateTo('carstudio');
+    }
+  };
+
+  const latestCar = savedCars[0];
+
   return (
     <div className="apx-page apx-fade-in">
-      {/* Hero Welcome Banner */}
+      {/* 1. Command Center Hero */}
       <section className="apx-hero">
         <div className="apx-hero-grid">
           <div className="apx-hero-copy">
             <Badge variant="red" live>
-              <span>Official 2026 Formula 1 Virtual Paddock</span>
+              <span>Official 2026 Formula 1 Command Center</span>
             </Badge>
 
             <h1 className="apx-hero-title">ENGINEER YOUR LEGACY.</h1>
 
             <p className="apx-subtitle">
-              Step into the 3D car design studio, explore Grand Prix circuits, compare drivers, and submit your official race predictions.
+              Configure the 3D W14 chassis, inspect F1 aerodynamics and hybrid engineering, explore Grand Prix circuits, and compete in GridPredict.
             </p>
 
             <div className="apx-row-wrap" style={{ paddingTop: 4 }}>
-              <Button variant="primary" onClick={() => navigateTo('carstudio')}>
+              <Button variant="primary" onClick={() => openStudio({ studioMode: 'customize' })}>
                 <Palette size={15} />
-                <span>Launch 3D Car Studio</span>
+                <span>3D Car Studio</span>
+              </Button>
+
+              <Button variant="cyan" onClick={() => navigateTo('techlab')}>
+                <Cpu size={15} />
+                <span>Tech Lab</span>
+              </Button>
+
+              <Button variant="secondary" onClick={() => navigateTo('aerolab')}>
+                <Wind size={15} style={{ color: 'var(--accent-cyan)' }} />
+                <span>Aero &amp; DRS Lab</span>
               </Button>
 
               <Button variant="secondary" onClick={() => navigateTo('challenges')}>
                 <Target size={15} style={{ color: 'var(--accent-amber)' }} />
                 <span>Predict Next GP</span>
               </Button>
-
-              <Button variant="cyan" onClick={() => navigateTo('drivers')}>
-                <Users size={15} />
-                <span>2026 Drivers</span>
-              </Button>
             </div>
           </div>
 
           <div className="apx-hero-side">
             <F1CarEmblem
-              bodyColor={savedCars[0]?.bodyColor || '#10223d'}
-              wingColor={savedCars[0]?.frontWingColor || '#ea1d2d'}
-              accentColor={savedCars[0]?.haloColor || '#00d2be'}
+              bodyColor={latestCar?.bodyColor || '#10223d'}
+              wingColor={latestCar?.frontWingColor || '#ea1d2d'}
+              accentColor={latestCar?.haloColor || '#00d2be'}
               width={136}
             />
             <div>
               <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
-                {savedCars[0]?.name || 'Mercedes W14 Spec'}
+                {latestCar?.name || 'Mercedes W14 Spec'}
               </div>
               <div className="font-mono" style={{ fontSize: '0.74rem', color: 'var(--accent-amber)', marginTop: 4 }}>
-                {savedCars[0]?.customName || 'APX-RB26'} • #{savedCars[0]?.driverNumber || 1}
+                {latestCar?.customName || 'APX-RB26'} • #{latestCar?.driverNumber || 1}
               </div>
             </div>
             <div className="apx-row" style={{ gap: '6px', justifyContent: 'center', flexWrap: 'wrap' }}>
               <Badge variant="cyan">
-                {savedCars[0]?.modelMode === 'procedural' ? 'Procedural' : 'W14 GLB'}
+                {latestCar?.modelMode === 'procedural' ? 'Procedural' : latestCar?.isConceptLivery ? 'W14 Concept' : 'W14 GLB'}
               </Badge>
               <Badge variant="neutral" style={{ textTransform: 'capitalize' }}>
-                {savedCars[0]?.paintFinish || 'Matte'}
+                {latestCar?.paintFinish || 'Matte'}
               </Badge>
             </div>
-            <Button variant="secondary" size="sm" fullWidth onClick={() => navigateTo('carstudio')}>
+            <Button variant="secondary" size="sm" fullWidth onClick={() => openStudio({ studioMode: 'customize' })}>
               Open in 3D Studio
             </Button>
           </div>
         </div>
       </section>
 
-      {/* 4 Metric Cards */}
-      <section className="apx-grid apx-grid--4">
-        <div className="apx-metric-card">
-          <div className="apx-metric-icon apx-metric-icon--amber">
-            <Trophy size={22} />
-          </div>
+      {/* 2. Upcoming Grand Prix & Race Overview */}
+      <section className="apx-stack-md">
+        <div className="apx-section-head">
           <div>
-            <div className="apx-metric-label">Challenge Points</div>
-            <div className="apx-metric-value">{stats.totalPoints} PTS</div>
+            <span className="apx-eyebrow">Race Weekend &amp; Telemetry Overview</span>
+            <h2 className="apx-section-title">Upcoming Grand Prix &amp; Driver Watch</h2>
           </div>
+          <Button variant="ghost" size="sm" onClick={() => navigateTo('challenges')}>
+            <span>Live Predictions</span>
+            <ArrowRight size={13} />
+          </Button>
         </div>
 
-        <div className="apx-metric-card">
-          <div className="apx-metric-icon apx-metric-icon--emerald">
-            <Target size={22} />
-          </div>
-          <div>
-            <div className="apx-metric-label">Win Accuracy</div>
-            <div className="apx-metric-value" style={{ color: '#34d399' }}>{stats.winAccuracy}%</div>
-          </div>
-        </div>
-
-        <div className="apx-metric-card">
-          <div className="apx-metric-icon apx-metric-icon--red">
-            <Flame size={22} />
-          </div>
-          <div>
-            <div className="apx-metric-label">Longest Streak</div>
-            <div className="apx-metric-value" style={{ color: '#f87171' }}>{stats.longestStreak} RACES</div>
-          </div>
-        </div>
-
-        <div className="apx-metric-card">
-          <div className="apx-metric-icon apx-metric-icon--purple">
-            <Shield size={22} />
-          </div>
-          <div>
-            <div className="apx-metric-label">Achievements</div>
-            <div className="apx-metric-value">
-              {unlockedAchievements.length} / {ACHIEVEMENTS.length}
+        <div className="apx-grid apx-grid--4">
+          <div className="apx-metric-card">
+            <div className="apx-metric-icon apx-metric-icon--amber">
+              <Trophy size={22} />
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Two Column Showcase: Upcoming GP & Driver Spotlight */}
-      <section className="apx-grid apx-grid--2">
-        <Card className="apx-stack-md" style={{ justifyContent: 'space-between' }}>
-          <div className="apx-stack-md">
-            <div className="apx-between">
-              <span className="apx-kicker">
-                <Calendar size={14} />
-                <span>Upcoming Round • {nextRace?.name}</span>
-              </span>
-              <Badge variant="emerald">Predictions Open</Badge>
-            </div>
-
             <div>
-              <h2 className="apx-card-title" style={{ fontSize: '1.25rem' }}>{nextCircuit?.name}</h2>
-              <p className="apx-muted" style={{ marginTop: 4 }}>
-                {nextCircuit?.location}, {nextCircuit?.country} • {nextCircuit?.circuitLengthKm} km • {nextCircuit?.corners} Corners
-              </p>
-            </div>
-
-            <div className="apx-track-preview">
-              <svg viewBox="0 0 450 400" className="apx-track-svg">
-                <path
-                  d={nextCircuit?.svgPath}
-                  fill="none"
-                  stroke="#1f293d"
-                  strokeWidth="13"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d={nextCircuit?.svgPath}
-                  fill="none"
-                  stroke="#e10600"
-                  strokeWidth="4.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span
-                className="font-telemetry apx-muted"
-                style={{ position: 'absolute', top: 10, left: 12 }}
-              >
-                DRS ZONES: <strong style={{ color: '#fff' }}>{nextCircuit?.drsZones}</strong>
-              </span>
-              <span
-                className="font-telemetry apx-muted"
-                style={{ position: 'absolute', bottom: 10, right: 12 }}
-              >
-                LAP RECORD: <strong style={{ color: '#fff' }}>{nextCircuit?.lapRecord?.time}</strong>
-              </span>
+              <div className="apx-metric-label">Challenge Points</div>
+              <div className="apx-metric-value">{stats.totalPoints} PTS</div>
             </div>
           </div>
 
-          <div className="apx-between" style={{ paddingTop: 4 }}>
-            <Button variant="ghost" size="sm" onClick={() => navigateTo('trackmind', nextCircuit)}>
-              <span>Explore circuit guide</span>
-              <ArrowRight size={14} />
-            </Button>
-            <Button variant="primary" size="sm" onClick={() => navigateTo('challenges')}>
-              <span>Submit Prediction</span>
-              <ArrowRight size={14} />
-            </Button>
-          </div>
-        </Card>
-
-        <Card className="apx-stack-md" style={{ justifyContent: 'space-between' }}>
-          <div className="apx-stack-md">
-            <div className="apx-between">
-              <span className="apx-kicker apx-kicker--cyan">Featured Driver Spotlight</span>
-              <Button variant="ghost" size="sm" onClick={() => navigateTo('drivers')}>
-                <span>All 22 Drivers</span>
-                <ChevronRight size={14} />
-              </Button>
+          <div className="apx-metric-card">
+            <div className="apx-metric-icon apx-metric-icon--emerald">
+              <Target size={22} />
             </div>
+            <div>
+              <div className="apx-metric-label">Win Accuracy</div>
+              <div className="apx-metric-value" style={{ color: '#34d399' }}>{stats.winAccuracy}%</div>
+            </div>
+          </div>
 
-            <div className="apx-row">
-              <DriverNumberCrest
-                number={featuredDriver.number}
-                teamShort={featuredTeam?.shortName || 'MCL'}
-                gradient={featuredDriver.avatarGradient}
-                size="lg"
-              />
+          <div className="apx-metric-card">
+            <div className="apx-metric-icon apx-metric-icon--red">
+              <Flame size={22} />
+            </div>
+            <div>
+              <div className="apx-metric-label">Longest Streak</div>
+              <div className="apx-metric-value" style={{ color: '#f87171' }}>{stats.longestStreak} RACES</div>
+            </div>
+          </div>
+
+          <div className="apx-metric-card">
+            <div className="apx-metric-icon apx-metric-icon--purple">
+              <Shield size={22} />
+            </div>
+            <div>
+              <div className="apx-metric-label">Achievements</div>
+              <div className="apx-metric-value">
+                {unlockedAchievements.length} / {ACHIEVEMENTS.length}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="apx-grid apx-grid--2">
+          <Card className="apx-stack-md" style={{ justifyContent: 'space-between' }}>
+            <div className="apx-stack-md">
+              <div className="apx-between">
+                <span className="apx-kicker">
+                  <Calendar size={14} />
+                  <span>Upcoming Round • {nextRace?.name}</span>
+                </span>
+                <Badge variant="emerald">Predictions Open</Badge>
+              </div>
+
               <div>
-                <div className="apx-row" style={{ gap: '8px' }}>
-                  <h3 className="apx-card-title" style={{ fontSize: '1.2rem' }}>{featuredDriver.name}</h3>
-                  <span className="font-mono" style={{ color: 'var(--accent-amber)', fontWeight: 700 }}>
-                    #{featuredDriver.number}
-                  </span>
-                </div>
-                <p className="apx-muted" style={{ marginTop: 3 }}>
-                  {featuredDriver.team} • {featuredDriver.nationality} {featuredDriver.flag}
+                <h3 className="apx-card-title" style={{ fontSize: '1.2rem' }}>{nextCircuit?.name}</h3>
+                <p className="apx-muted" style={{ marginTop: 4 }}>
+                  {nextCircuit?.location}, {nextCircuit?.country} • {nextCircuit?.circuitLengthKm} km • {nextCircuit?.corners} Corners
                 </p>
               </div>
+
+              <div className="apx-track-preview">
+                <svg viewBox="0 0 450 400" className="apx-track-svg">
+                  <path
+                    d={nextCircuit?.svgPath}
+                    fill="none"
+                    stroke="#1f293d"
+                    strokeWidth="13"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d={nextCircuit?.svgPath}
+                    fill="none"
+                    stroke="#e10600"
+                    strokeWidth="4.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span
+                  className="font-telemetry apx-muted"
+                  style={{ position: 'absolute', top: 10, left: 12 }}
+                >
+                  DRS ZONES: <strong style={{ color: '#fff' }}>{nextCircuit?.drsZones}</strong>
+                </span>
+                <span
+                  className="font-telemetry apx-muted"
+                  style={{ position: 'absolute', bottom: 10, right: 12 }}
+                >
+                  LAP RECORD: <strong style={{ color: '#fff' }}>{nextCircuit?.lapRecord?.time}</strong>
+                </span>
+              </div>
             </div>
 
-            <p className="apx-quote">"{featuredDriver.quote}"</p>
+            <div className="apx-between" style={{ paddingTop: 4 }}>
+              <Button variant="ghost" size="sm" onClick={() => navigateTo('trackmind', nextCircuit)}>
+                <span>Explore circuit guide</span>
+                <ArrowRight size={14} />
+              </Button>
+              <Button variant="primary" size="sm" onClick={() => navigateTo('challenges')}>
+                <span>Submit Prediction</span>
+                <ArrowRight size={14} />
+              </Button>
+            </div>
+          </Card>
 
-            <div className="apx-stat-strip">
-              <div>
-                <div className="apx-stat-strip__label">WINS</div>
-                <div className="apx-stat-strip__val">{featuredDriver.raceWins}</div>
+          <Card className="apx-stack-md" style={{ justifyContent: 'space-between' }}>
+            <div className="apx-stack-md">
+              <div className="apx-between">
+                <span className="apx-kicker apx-kicker--cyan">Featured Driver Spotlight</span>
+                <Button variant="ghost" size="sm" onClick={() => navigateTo('drivers')}>
+                  <span>All 22 Drivers</span>
+                  <ChevronRight size={14} />
+                </Button>
               </div>
-              <div>
-                <div className="apx-stat-strip__label">PODIUMS</div>
-                <div className="apx-stat-strip__val">{featuredDriver.podiums}</div>
+
+              <div className="apx-row">
+                <DriverNumberCrest
+                  number={featuredDriver.number}
+                  teamShort={featuredTeam?.shortName || 'MCL'}
+                  gradient={featuredDriver.avatarGradient}
+                  size="lg"
+                />
+                <div>
+                  <div className="apx-row" style={{ gap: '8px' }}>
+                    <h3 className="apx-card-title" style={{ fontSize: '1.2rem' }}>{featuredDriver.name}</h3>
+                    <span className="font-mono" style={{ color: 'var(--accent-amber)', fontWeight: 700 }}>
+                      #{featuredDriver.number}
+                    </span>
+                  </div>
+                  <p className="apx-muted" style={{ marginTop: 3 }}>
+                    {featuredDriver.team} • {featuredDriver.nationality} {featuredDriver.flag}
+                  </p>
+                </div>
               </div>
-              <div>
-                <div className="apx-stat-strip__label">POLES</div>
-                <div className="apx-stat-strip__val">{featuredDriver.polePositions}</div>
+
+              <p className="apx-quote">"{featuredDriver.quote}"</p>
+
+              <div className="apx-stat-strip">
+                <div>
+                  <div className="apx-stat-strip__label">WINS</div>
+                  <div className="apx-stat-strip__val">{featuredDriver.raceWins}</div>
+                </div>
+                <div>
+                  <div className="apx-stat-strip__label">PODIUMS</div>
+                  <div className="apx-stat-strip__val">{featuredDriver.podiums}</div>
+                </div>
+                <div>
+                  <div className="apx-stat-strip__label">POLES</div>
+                  <div className="apx-stat-strip__val">{featuredDriver.polePositions}</div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <Button variant="secondary" fullWidth onClick={() => navigateTo('drivers', featuredDriver)}>
-            View Driver Telemetry & Head-to-Head
-          </Button>
-        </Card>
+            <Button variant="secondary" fullWidth onClick={() => navigateTo('drivers', featuredDriver)}>
+              View Driver Telemetry &amp; Head-to-Head
+            </Button>
+          </Card>
+        </div>
       </section>
 
-      {/* Quick Paddock Modules */}
-      <section className="apx-grid apx-grid--auto">
-        <Card padding="sm" hover className="apx-stack-sm">
-          <div className="apx-between">
-            <span className="apx-kicker">3D Studio</span>
-            <Palette size={16} style={{ color: 'var(--accent-red)' }} />
+      {/* 3. Design & Engineering Modules */}
+      <section className="apx-stack-md">
+        <div className="apx-section-head">
+          <div>
+            <span className="apx-eyebrow">Design &amp; Engineering</span>
+            <h2 className="apx-section-title">3D Studio, Component Breakdown &amp; Physics Labs</h2>
           </div>
-          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
-            Mercedes W14 Configurator
-          </div>
-          <p className="apx-muted">Customize bodywork paint, aero wings, wheel covers &amp; spin simulation.</p>
-          <Button variant="ghost" size="sm" onClick={() => navigateTo('carstudio')} style={{ alignSelf: 'flex-start' }}>
-            <span>Open Studio</span>
-            <ArrowRight size={13} />
-          </Button>
-        </Card>
+        </div>
 
-        <Card padding="sm" hover className="apx-stack-sm">
-          <div className="apx-between">
-            <span className="apx-kicker apx-kicker--cyan">Engineering</span>
-            <Cpu size={16} style={{ color: 'var(--accent-cyan)' }} />
-          </div>
-          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
-            F1 Tech Lab
-          </div>
-          <p className="apx-muted">Explore Power Unit, Venturi aero, Pirelli 18&quot; tyres &amp; vehicle specs.</p>
-          <Button variant="ghost" size="sm" onClick={() => navigateTo('techlab')} style={{ alignSelf: 'flex-start' }}>
-            <span>Open Tech Lab</span>
-            <ArrowRight size={13} />
-          </Button>
-        </Card>
+        {/* Highlighted Core Engineering Suite */}
+        <div className="apx-grid apx-grid--3">
+          <Card padding="sm" hover className="apx-module-card apx-module-card--red">
+            <div className="apx-between">
+              <div className="apx-row" style={{ gap: '8px' }}>
+                <span className="apx-module-icon apx-module-icon--red"><Palette size={17} /></span>
+                <span className="apx-kicker">Flagship 3D</span>
+              </div>
+              <Badge variant="cyan">W14 GLB</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">3D Car Studio</div>
+            <p className="apx-muted apx-module-card__desc">
+              Customize W14 paint, finishes, wings &amp; wheel covers in real-time 3D.
+            </p>
+            <Button variant="primary" size="sm" onClick={() => openStudio({ studioMode: 'customize' })} style={{ alignSelf: 'flex-start' }}>
+              <span>Launch Studio</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
 
-        <Card padding="sm" hover className="apx-stack-sm">
-          <div className="apx-between">
-            <span className="apx-kicker apx-kicker--cyan">DRS Simulator</span>
-            <Wind size={16} style={{ color: 'var(--accent-cyan)' }} />
-          </div>
-          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
-            Aero &amp; DRS Lab
-          </div>
-          <p className="apx-muted">Experiment with DRS rear wing states, airflow streamlines &amp; speed scaling.</p>
-          <Button variant="ghost" size="sm" onClick={() => navigateTo('aerolab')} style={{ alignSelf: 'flex-start' }}>
-            <span>Open Aero Lab</span>
-            <ArrowRight size={13} />
-          </Button>
-        </Card>
+          <Card padding="sm" hover className="apx-module-card apx-module-card--cyan">
+            <div className="apx-between">
+              <div className="apx-row" style={{ gap: '8px' }}>
+                <span className="apx-module-icon apx-module-icon--cyan"><Cpu size={17} /></span>
+                <span className="apx-kicker apx-kicker--cyan">Engineering</span>
+              </div>
+              <Badge variant="neutral">5 Systems</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">Tech Lab</div>
+            <p className="apx-muted apx-module-card__desc">
+              Explore 1.6L hybrid power unit, Venturi aero, Pirelli tyres &amp; FIA specs.
+            </p>
+            <Button variant="cyan" size="sm" onClick={() => navigateTo('techlab')} style={{ alignSelf: 'flex-start' }}>
+              <span>Open Tech Lab</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
 
-        <Card padding="sm" hover className="apx-stack-sm">
-          <div className="apx-between">
-            <span className="apx-kicker apx-kicker--cyan">24 Circuits</span>
-            <Compass size={16} style={{ color: 'var(--accent-cyan)' }} />
-          </div>
-          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
-            TrackMind Explorer
-          </div>
-          <p className="apx-muted">Inspect braking zones, DRS maps, and complete circuit quizzes.</p>
-          <Button variant="ghost" size="sm" onClick={() => navigateTo('trackmind')} style={{ alignSelf: 'flex-start' }}>
-            <span>Explore Circuits</span>
-            <ArrowRight size={13} />
-          </Button>
-        </Card>
+          <Card padding="sm" hover className="apx-module-card apx-module-card--cyan">
+            <div className="apx-between">
+              <div className="apx-row" style={{ gap: '8px' }}>
+                <span className="apx-module-icon apx-module-icon--cyan"><Wind size={17} /></span>
+                <span className="apx-kicker apx-kicker--cyan">DRS Simulator</span>
+              </div>
+              <Badge variant="amber">Interactive</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">Aero &amp; DRS Lab</div>
+            <p className="apx-muted apx-module-card__desc">
+              Test DRS rear wing states, speed scaling &amp; Venturi airflow physics.
+            </p>
+            <Button variant="cyan" size="sm" onClick={() => navigateTo('aerolab')} style={{ alignSelf: 'flex-start' }}>
+              <span>Open Aero Lab</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
+        </div>
 
-        <Card padding="sm" hover className="apx-stack-sm">
-          <div className="apx-between">
-            <span className="apx-kicker" style={{ color: 'var(--accent-cyan)' }}>22 Profiles</span>
-            <Users size={16} style={{ color: 'var(--accent-cyan)' }} />
-          </div>
-          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
-            2026 Drivers Grid
-          </div>
-          <p className="apx-muted">Compare career race stats, team pairings &amp; signature liveries.</p>
-          <Button variant="ghost" size="sm" onClick={() => navigateTo('drivers')} style={{ alignSelf: 'flex-start' }}>
-            <span>View Drivers</span>
-            <ArrowRight size={13} />
-          </Button>
-        </Card>
+        {/* Integrated Car Studio Engineering Tools */}
+        <div className="apx-grid apx-grid--2">
+          <Card padding="sm" hover className="apx-module-card apx-module-card--cyan">
+            <div className="apx-between">
+              <div className="apx-row" style={{ gap: '8px' }}>
+                <span className="apx-module-icon apx-module-icon--cyan"><Compass size={17} /></span>
+                <span className="apx-kicker apx-kicker--cyan">3D Breakdown</span>
+              </div>
+              <Badge variant="cyan">10 Parts</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">Component Explorer</div>
+            <p className="apx-muted apx-module-card__desc">
+              Click any wing, wheel, halo, or sidepod directly on the 3D car to inspect.
+            </p>
+            <Button variant="ghost" size="sm" onClick={() => openStudio({ studioMode: 'explore' })} style={{ alignSelf: 'flex-start' }}>
+              <span>Inspect Components</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
 
-        <Card padding="sm" hover className="apx-stack-sm">
-          <div className="apx-between">
-            <span className="apx-kicker" style={{ color: 'var(--accent-amber)' }}>GridPredict</span>
-            <Target size={16} style={{ color: 'var(--accent-amber)' }} />
-          </div>
-          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
-            Grand Prix Picks
-          </div>
-          <p className="apx-muted">Predict P1–P3, pole sitter &amp; fastest lap across all 2026 rounds.</p>
-          <Button variant="ghost" size="sm" onClick={() => navigateTo('challenges')} style={{ alignSelf: 'flex-start' }}>
-            <span>Make Picks</span>
-            <ArrowRight size={13} />
-          </Button>
-        </Card>
+          <Card padding="sm" hover className="apx-module-card apx-module-card--amber">
+            <div className="apx-between">
+              <div className="apx-row" style={{ gap: '8px' }}>
+                <span className="apx-module-icon apx-module-icon--amber"><Shield size={17} /></span>
+                <span className="apx-kicker" style={{ color: 'var(--accent-amber)' }}>Constructors</span>
+              </div>
+              <Badge variant="amber">6 Teams</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">Team Garage</div>
+            <p className="apx-muted apx-module-card__desc">
+              Switch between Mercedes W14 and five W14-based constructor concepts.
+            </p>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => openStudio({ studioMode: 'customize', focusSection: 'team-garage' })}
+              style={{ alignSelf: 'flex-start' }}
+            >
+              <span>Select Constructor</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
+        </div>
+      </section>
 
-        <Card padding="sm" hover className="apx-stack-sm">
-          <div className="apx-between">
-            <span className="apx-kicker" style={{ color: '#c4b5fd' }}>Repository</span>
-            <Warehouse size={16} style={{ color: '#c4b5fd' }} />
+      {/* 4. Racing & Strategy Modules */}
+      <section className="apx-stack-md">
+        <div className="apx-section-head">
+          <div>
+            <span className="apx-eyebrow">Racing &amp; Strategy</span>
+            <h2 className="apx-section-title">Circuits, Drivers &amp; Live Championship Picks</h2>
           </div>
-          <div className="font-racing" style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>
-            My Garage ({savedCars.length})
+        </div>
+
+        <div className="apx-grid apx-grid--4">
+          <Card padding="sm" hover className="apx-module-card apx-module-card--cyan">
+            <div className="apx-between">
+              <span className="apx-module-icon apx-module-icon--cyan"><Compass size={17} /></span>
+              <Badge variant="neutral">24 Circuits</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">TrackMind</div>
+            <p className="apx-muted apx-module-card__desc">
+              Study braking zones, DRS layouts, lap records &amp; circuit quizzes.
+            </p>
+            <Button variant="ghost" size="sm" onClick={() => navigateTo('trackmind')} style={{ alignSelf: 'flex-start' }}>
+              <span>Explore Circuits</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
+
+          <Card padding="sm" hover className="apx-module-card apx-module-card--red">
+            <div className="apx-between">
+              <span className="apx-module-icon apx-module-icon--red"><Target size={17} /></span>
+              <Badge variant="red" live>LIVE</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">GridPredict</div>
+            <p className="apx-muted apx-module-card__desc">
+              Pick P1–P3 podium finishers, pole position &amp; fastest lap each GP.
+            </p>
+            <Button variant="ghost" size="sm" onClick={() => navigateTo('challenges')} style={{ alignSelf: 'flex-start' }}>
+              <span>Submit Picks</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
+
+          <Card padding="sm" hover className="apx-module-card apx-module-card--amber">
+            <div className="apx-between">
+              <span className="apx-module-icon apx-module-icon--amber"><Trophy size={17} /></span>
+              <Badge variant="amber">{stats.totalPoints} PTS</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">Challenges</div>
+            <p className="apx-muted apx-module-card__desc">
+              Track season scoring accuracy, race streaks &amp; paddock milestones.
+            </p>
+            <Button variant="ghost" size="sm" onClick={() => navigateTo('challenges')} style={{ alignSelf: 'flex-start' }}>
+              <span>View Standings</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
+
+          <Card padding="sm" hover className="apx-module-card apx-module-card--cyan">
+            <div className="apx-between">
+              <span className="apx-module-icon apx-module-icon--cyan"><Users size={17} /></span>
+              <Badge variant="neutral">22 Drivers</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">2026 Drivers</div>
+            <p className="apx-muted apx-module-card__desc">
+              Compare career wins, podiums, poles &amp; head-to-head driver specs.
+            </p>
+            <Button variant="ghost" size="sm" onClick={() => navigateTo('drivers')} style={{ alignSelf: 'flex-start' }}>
+              <span>Compare Grid</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
+        </div>
+      </section>
+
+      {/* 5. Personal Garage & Progress */}
+      <section className="apx-stack-md">
+        <div className="apx-section-head">
+          <div>
+            <span className="apx-eyebrow">Personal Garage</span>
+            <h2 className="apx-section-title">Saved Builds, Repository &amp; Preferences</h2>
           </div>
-          <p className="apx-muted">Manage saved cars, favourite drivers &amp; unlocked badges.</p>
-          <Button variant="ghost" size="sm" onClick={() => navigateTo('garage')} style={{ alignSelf: 'flex-start' }}>
-            <span>Open Garage</span>
-            <ArrowRight size={13} />
-          </Button>
-        </Card>
+        </div>
+
+        <div className="apx-grid apx-grid--3">
+          <Card padding="sm" hover className="apx-module-card apx-module-card--purple">
+            <div className="apx-between">
+              <span className="apx-module-icon apx-module-icon--purple"><Warehouse size={17} /></span>
+              <Badge variant="neutral">{unlockedAchievements.length}/{ACHIEVEMENTS.length} Badges</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">My Garage</div>
+            <p className="apx-muted apx-module-card__desc">
+              Browse favourite drivers, circuits, prediction logs &amp; achievement badges.
+            </p>
+            <Button variant="ghost" size="sm" onClick={() => navigateTo('garage')} style={{ alignSelf: 'flex-start' }}>
+              <span>Open Repository</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
+
+          <Card padding="sm" hover className="apx-module-card apx-module-card--cyan">
+            <div className="apx-between">
+              <span className="apx-module-icon apx-module-icon--cyan"><Car size={17} /></span>
+              <Badge variant="cyan">{savedCars.length} Saved</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">Saved Builds</div>
+            <p className="apx-muted apx-module-card__desc">
+              Re-open, duplicate, or export custom 3D car builds saved locally.
+            </p>
+            <Button variant="ghost" size="sm" onClick={() => navigateTo('garage')} style={{ alignSelf: 'flex-start' }}>
+              <span>Manage Builds</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
+
+          <Card padding="sm" hover className="apx-module-card apx-module-card--slate">
+            <div className="apx-between">
+              <span className="apx-module-icon apx-module-icon--slate"><SettingsIcon size={17} /></span>
+              <Badge variant="neutral">Preferences</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">Settings</div>
+            <p className="apx-muted apx-module-card__desc">
+              Configure engine audio, intro playback, reduced motion &amp; data backups.
+            </p>
+            <Button variant="ghost" size="sm" onClick={() => navigateTo('settings')} style={{ alignSelf: 'flex-start' }}>
+              <span>Open Settings</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
+        </div>
       </section>
     </div>
   );

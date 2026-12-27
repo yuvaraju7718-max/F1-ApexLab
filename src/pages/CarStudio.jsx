@@ -88,9 +88,19 @@ export default function CarStudio({ initialPreset = null, initialExplorerTarget 
   }, [exploreMode, selectedComponentId]);
 
   useEffect(() => {
-    if (initialExplorerTarget?.componentId) {
+    if (!initialExplorerTarget) return;
+    if (initialExplorerTarget.studioMode) {
+      setStudioMode(initialExplorerTarget.studioMode);
+    }
+    if (initialExplorerTarget.componentId) {
       setStudioMode('explore');
       setSelectedComponentId(initialExplorerTarget.componentId);
+    }
+    if (initialExplorerTarget.focusSection === 'team-garage') {
+      const el = document.getElementById('apx-team-garage');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
   }, [initialExplorerTarget]);
 
@@ -341,7 +351,7 @@ export default function CarStudio({ initialPreset = null, initialExplorerTarget 
       />
 
       {/* Team Garage Selector & Selected Team Information Panel */}
-      <Card className="apx-team-garage" padding="sm">
+      <Card id="apx-team-garage" className="apx-team-garage" padding="sm">
         <div className="apx-between" style={{ gap: '10px', flexWrap: 'wrap', marginBottom: '10px' }}>
           <div className="apx-row" style={{ gap: '8px', flexWrap: 'wrap' }}>
             <Shield size={15} style={{ color: 'var(--accent-cyan)' }} />

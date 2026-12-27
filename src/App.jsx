@@ -30,7 +30,26 @@ export default function App() {
   }, [activePage]);
 
   const handleInspectComponentFromTechLab = (componentId) => {
-    setExplorerFocusTarget({ componentId, token: Date.now() });
+    setExplorerFocusTarget({
+      studioMode: 'explore',
+      componentId,
+      token: Date.now()
+    });
+    setActivePage('carstudio');
+  };
+
+  const handleOpenCarStudioMode = ({
+    studioMode = 'customize',
+    componentId = null,
+    focusSection = null
+  } = {}) => {
+    f1Audio.playClick();
+    setExplorerFocusTarget({
+      studioMode,
+      componentId,
+      focusSection,
+      token: Date.now()
+    });
     setActivePage('carstudio');
   };
 
@@ -80,12 +99,17 @@ export default function App() {
         <Intro onComplete={() => setShowIntro(false)} />
       ) : (
         <div className="apx-app apx-fade-in">
-          <Navbar activePage={activePage} setActivePage={setActivePage} />
+          <Navbar
+            activePage={activePage}
+            setActivePage={setActivePage}
+            onOpenCarStudioMode={handleOpenCarStudioMode}
+          />
 
           <main className="apx-main">
             {activePage === 'dashboard' && (
               <Dashboard
                 setActivePage={setActivePage}
+                onOpenCarStudioMode={handleOpenCarStudioMode}
                 setSelectedDriver={handleDesignCarForDriver}
                 setSelectedCircuit={() => setActivePage('trackmind')}
               />
