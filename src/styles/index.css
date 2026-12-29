@@ -2800,10 +2800,203 @@ a {
 }
 
 /* ==========================================================================
+   TYRE STRATEGY & PIT STOP SIMULATOR
+   ========================================================================== */
+
+.apx-strat-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.3fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.apx-strat-compound-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apx-strat-compound-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.56);
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), transform var(--ease-fast);
+}
+
+.apx-strat-compound-btn:hover {
+  border-color: var(--comp-color, var(--accent-cyan));
+  transform: translateY(-1px);
+}
+
+.apx-strat-compound-btn.is-selected {
+  border-color: var(--comp-color, var(--accent-cyan));
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 1px var(--comp-color, var(--accent-cyan));
+}
+
+.apx-strat-stop-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(14, 20, 34, 0.58);
+  border: 1px solid var(--border-subtle);
+}
+
+.apx-strat-mini-comp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(7, 9, 15, 0.65);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), color var(--ease-fast);
+}
+
+.apx-strat-mini-comp:hover {
+  border-color: var(--comp-color, var(--accent-cyan));
+  color: #fff;
+}
+
+.apx-strat-mini-comp.is-active {
+  border-color: var(--comp-color, var(--accent-cyan));
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.apx-stint-track {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  background: rgba(7, 9, 15, 0.8);
+}
+
+.apx-stint-segment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 4px;
+  min-width: 0;
+  transition: width 0.22s ease;
+}
+
+.apx-stint-segment__name {
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.apx-stint-segment__laps {
+  font-size: 0.63rem;
+  font-weight: 700;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.apx-stint-pit-divider {
+  position: relative;
+  width: 3px;
+  background: #07090f;
+  flex-shrink: 0;
+}
+
+.apx-stint-pit-tag {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #07090f;
+  border: 1px solid var(--accent-cyan);
+  color: var(--accent-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.apx-stint-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.apx-stint-card {
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--stint-color, var(--accent-cyan));
+  background: rgba(14, 20, 34, 0.52);
+}
+
+.apx-stint-pit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.apx-strat-compare-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.58);
+}
+
+.apx-strat-compare-card.is-custom {
+  border-color: rgba(225, 6, 0, 0.45);
+}
+
+.apx-strat-compare-card.is-fastest {
+  border-color: var(--accent-cyan);
+  background: linear-gradient(155deg, rgba(0, 210, 190, 0.12), rgba(14, 20, 34, 0.85));
+  box-shadow: 0 0 0 1px rgba(0, 210, 190, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apx-stint-segment,
+  .apx-strat-compound-btn {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
 
 @media (max-width: 1120px) {
+  .apx-strat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .apx-nav-link {
     padding: 7px 9px;
     font-size: 0.78rem;
@@ -2952,7 +3145,8 @@ a {
   }
   .apx-explorer-list,
   .apx-explorer-specs,
-  .apx-drs-compare {
+  .apx-drs-compare,
+  .apx-strat-compound-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .apx-hud-top-right {

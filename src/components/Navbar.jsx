@@ -16,7 +16,8 @@ import {
   Cpu,
   Wind,
   ChevronDown,
-  Shield
+  Shield,
+  Timer
 } from 'lucide-react';
 import { f1Audio } from '../utils/audio';
 import { storageService } from '../services/storageService';
@@ -66,6 +67,13 @@ const RACING_ITEMS = [
     label: 'TrackMind',
     desc: '24 circuits, DRS maps & track quizzes',
     icon: Compass
+  },
+  {
+    id: 'strategylab',
+    type: 'page',
+    label: 'Strategy Lab',
+    desc: 'Tyre compounds, wear curves & pit stops',
+    icon: Timer
   },
   {
     id: 'drivers',
@@ -155,7 +163,8 @@ export default function Navbar({ activePage, setActivePage, onOpenCarStudioMode 
   };
 
   const isEngineeringActive = activePage === 'techlab' || activePage === 'aerolab';
-  const isRacingActive = activePage === 'trackmind' || activePage === 'drivers';
+  const isRacingActive =
+    activePage === 'trackmind' || activePage === 'drivers' || activePage === 'strategylab';
 
   return (
     <header className="apx-navbar" ref={navRef}>

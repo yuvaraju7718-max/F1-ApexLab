@@ -14,7 +14,8 @@ import {
   Cpu,
   Wind,
   Car,
-  Settings as SettingsIcon
+  Settings as SettingsIcon,
+  Timer
 } from 'lucide-react';
 import { getDriverById } from '../data/drivers';
 import { getTeamById } from '../data/teams';
@@ -426,7 +427,7 @@ export default function Dashboard({
           </div>
         </div>
 
-        <div className="apx-grid apx-grid--4">
+        <div className="apx-grid apx-grid--auto">
           <Card padding="sm" hover className="apx-module-card apx-module-card--cyan">
             <div className="apx-between">
               <span className="apx-module-icon apx-module-icon--cyan"><Compass size={17} /></span>
@@ -438,6 +439,21 @@ export default function Dashboard({
             </p>
             <Button variant="ghost" size="sm" onClick={() => navigateTo('trackmind')} style={{ alignSelf: 'flex-start' }}>
               <span>Explore Circuits</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
+
+          <Card padding="sm" hover className="apx-module-card apx-module-card--cyan">
+            <div className="apx-between">
+              <span className="apx-module-icon apx-module-icon--cyan"><Timer size={17} /></span>
+              <Badge variant="cyan">Simulator</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">Strategy Lab</div>
+            <p className="apx-muted apx-module-card__desc">
+              Simulate dry tyre compounds, wear curves &amp; pit-stop stint windows.
+            </p>
+            <Button variant="cyan" size="sm" onClick={() => navigateTo('strategylab')} style={{ alignSelf: 'flex-start' }}>
+              <span>Open Strategy Lab</span>
               <ArrowRight size={13} />
             </Button>
           </Card>
