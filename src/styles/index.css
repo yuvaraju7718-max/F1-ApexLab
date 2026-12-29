@@ -2990,12 +2990,163 @@ a {
 }
 
 /* ==========================================================================
+   TELEMETRY & LAP ANALYSIS LAB
+   ========================================================================== */
+
+.apx-telem-profiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apx-telem-profile-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.56);
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), transform var(--ease-fast);
+}
+
+.apx-telem-profile-btn:hover {
+  border-color: var(--prof-color, var(--accent-cyan));
+  transform: translateY(-1px);
+}
+
+.apx-telem-profile-btn.is-selected {
+  border-color: var(--prof-color, var(--accent-cyan));
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 1px var(--prof-color, var(--accent-cyan));
+}
+
+.apx-telem-transport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(7, 9, 15, 0.7);
+  border: 1px solid var(--border-subtle);
+}
+
+.apx-telem-scrubber {
+  flex: 1;
+  min-width: 180px;
+}
+
+.apx-telem-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.apx-telem-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.apx-telem-chan-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.55);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity var(--ease-fast), border-color var(--ease-fast), color var(--ease-fast);
+}
+
+.apx-telem-chan-btn.is-on {
+  opacity: 1;
+  color: #fff;
+  border-color: var(--chan-color, var(--accent-cyan));
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.apx-telem-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.apx-telem-compare-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: #fbbf24;
+}
+
+.apx-telem-dash-line {
+  width: 16px;
+  border-top: 2px dashed #f59e0b;
+  display: inline-block;
+}
+
+.apx-telem-seg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.52);
+  color: var(--text-muted);
+  font-size: 0.69rem;
+  cursor: pointer;
+  transition: border-color var(--ease-fast), color var(--ease-fast), background var(--ease-fast);
+}
+
+.apx-telem-seg-pill.is-active {
+  border-color: var(--seg-color, var(--accent-cyan));
+  color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.apx-telem-compare-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 0.8fr)) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(14, 20, 34, 0.5);
+  border: 1px solid var(--border-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apx-telem-profile-btn {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
 
 @media (max-width: 1120px) {
-  .apx-strat-grid {
+  .apx-strat-grid,
+  .apx-telem-main-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .apx-telem-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .apx-nav-link {
     padding: 7px 9px;
@@ -3146,8 +3297,15 @@ a {
   .apx-explorer-list,
   .apx-explorer-specs,
   .apx-drs-compare,
-  .apx-strat-compound-grid {
+  .apx-strat-compound-grid,
+  .apx-telem-profiles {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .apx-telem-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .apx-telem-compare-row {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .apx-hud-top-right {
     top: auto;

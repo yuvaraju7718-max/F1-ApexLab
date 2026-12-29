@@ -17,7 +17,8 @@ import {
   Wind,
   ChevronDown,
   Shield,
-  Timer
+  Timer,
+  Activity
 } from 'lucide-react';
 import { f1Audio } from '../utils/audio';
 import { storageService } from '../services/storageService';
@@ -40,6 +41,13 @@ const ENGINEERING_ITEMS = [
     label: 'Aero & DRS Lab',
     desc: 'Interactive DRS flap, speed & flow lab',
     icon: Wind
+  },
+  {
+    id: 'telemetrylab',
+    type: 'page',
+    label: 'Telemetry Lab',
+    desc: 'Simulated speed, pedals, gear & lap map',
+    icon: Activity
   },
   {
     id: 'explorer',
@@ -162,7 +170,10 @@ export default function Navbar({ activePage, setActivePage, onOpenCarStudioMode 
     setActivePage(item.id);
   };
 
-  const isEngineeringActive = activePage === 'techlab' || activePage === 'aerolab';
+  const isEngineeringActive =
+    activePage === 'techlab' ||
+    activePage === 'aerolab' ||
+    activePage === 'telemetrylab';
   const isRacingActive =
     activePage === 'trackmind' || activePage === 'drivers' || activePage === 'strategylab';
 

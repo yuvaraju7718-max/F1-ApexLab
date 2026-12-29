@@ -15,7 +15,8 @@ import {
   Wind,
   Car,
   Settings as SettingsIcon,
-  Timer
+  Timer,
+  Activity
 } from 'lucide-react';
 import { getDriverById } from '../data/drivers';
 import { getTeamById } from '../data/teams';
@@ -373,8 +374,8 @@ export default function Dashboard({
           </Card>
         </div>
 
-        {/* Integrated Car Studio Engineering Tools */}
-        <div className="apx-grid apx-grid--2">
+        {/* Integrated Car Studio & Analysis Tools */}
+        <div className="apx-grid apx-grid--3">
           <Card padding="sm" hover className="apx-module-card apx-module-card--cyan">
             <div className="apx-between">
               <div className="apx-row" style={{ gap: '8px' }}>
@@ -412,6 +413,24 @@ export default function Dashboard({
               style={{ alignSelf: 'flex-start' }}
             >
               <span>Select Constructor</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
+
+          <Card padding="sm" hover className="apx-module-card apx-module-card--cyan">
+            <div className="apx-between">
+              <div className="apx-row" style={{ gap: '8px' }}>
+                <span className="apx-module-icon apx-module-icon--cyan"><Activity size={17} /></span>
+                <span className="apx-kicker apx-kicker--cyan">Lap Analysis</span>
+              </div>
+              <Badge variant="cyan">Interactive</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">Telemetry Lab</div>
+            <p className="apx-muted apx-module-card__desc">
+              Analyze synchronized speed, throttle, brake &amp; gear traces across a simulated lap.
+            </p>
+            <Button variant="cyan" size="sm" onClick={() => navigateTo('telemetrylab')} style={{ alignSelf: 'flex-start' }}>
+              <span>Open Telemetry Lab</span>
               <ArrowRight size={13} />
             </Button>
           </Card>
