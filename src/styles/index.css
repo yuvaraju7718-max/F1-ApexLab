@@ -3137,12 +3137,126 @@ a {
 }
 
 /* ==========================================================================
+   POWER UNIT & ENERGY RECOVERY LAB
+   ========================================================================== */
+
+.apx-pu-gen-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.56);
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), transform var(--ease-fast);
+}
+
+.apx-pu-gen-btn:hover {
+  border-color: rgba(0, 210, 190, 0.45);
+  transform: translateY(-1px);
+}
+
+.apx-pu-gen-btn.is-selected {
+  border-color: var(--accent-cyan);
+  background: linear-gradient(150deg, rgba(0, 210, 190, 0.14), rgba(14, 20, 34, 0.88));
+  box-shadow: 0 0 0 1px rgba(0, 210, 190, 0.22);
+}
+
+.apx-pu-arch-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.apx-pu-mode-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.apx-pu-mode-btn {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.55);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), color var(--ease-fast);
+}
+
+.apx-pu-mode-btn:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.apx-pu-mode-btn--cyan.is-active {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 210, 190, 0.16);
+  color: var(--accent-cyan);
+}
+
+.apx-pu-mode-btn--emerald.is-active {
+  border-color: #34d399;
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+}
+
+.apx-pu-mode-btn--amber.is-active {
+  border-color: var(--accent-amber);
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+.apx-pu-mode-btn--purple.is-active {
+  border-color: #a78bfa;
+  background: rgba(167, 139, 250, 0.16);
+  color: #c4b5fd;
+}
+
+.apx-pu-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apx-pu-seg-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.apx-pu-seg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(14, 20, 34, 0.5);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.7rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apx-pu-gen-btn,
+  .apx-pu-mode-btn {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
 
 @media (max-width: 1120px) {
   .apx-strat-grid,
-  .apx-telem-main-grid {
+  .apx-telem-main-grid,
+  .apx-pu-arch-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .apx-telem-kpis {
@@ -3301,8 +3415,13 @@ a {
   .apx-telem-profiles {
     grid-template-columns: minmax(0, 1fr);
   }
-  .apx-telem-kpis {
+  .apx-telem-kpis,
+  .apx-pu-mode-row,
+  .apx-pu-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .apx-pu-seg-list {
+    grid-template-columns: minmax(0, 1fr);
   }
   .apx-telem-compare-row {
     grid-template-columns: minmax(0, 1fr) auto;

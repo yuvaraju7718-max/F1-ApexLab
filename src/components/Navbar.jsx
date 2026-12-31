@@ -18,7 +18,8 @@ import {
   ChevronDown,
   Shield,
   Timer,
-  Activity
+  Activity,
+  BatteryCharging
 } from 'lucide-react';
 import { f1Audio } from '../utils/audio';
 import { storageService } from '../services/storageService';
@@ -41,6 +42,13 @@ const ENGINEERING_ITEMS = [
     label: 'Aero & DRS Lab',
     desc: 'Interactive DRS flap, speed & flow lab',
     icon: Wind
+  },
+  {
+    id: 'powerunitlab',
+    type: 'page',
+    label: 'Power Unit Lab',
+    desc: 'Hybrid MGU-K/H energy recovery & SoC',
+    icon: BatteryCharging
   },
   {
     id: 'telemetrylab',
@@ -173,7 +181,8 @@ export default function Navbar({ activePage, setActivePage, onOpenCarStudioMode 
   const isEngineeringActive =
     activePage === 'techlab' ||
     activePage === 'aerolab' ||
-    activePage === 'telemetrylab';
+    activePage === 'telemetrylab' ||
+    activePage === 'powerunitlab';
   const isRacingActive =
     activePage === 'trackmind' || activePage === 'drivers' || activePage === 'strategylab';
 

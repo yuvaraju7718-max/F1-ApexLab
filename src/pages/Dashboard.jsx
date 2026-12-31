@@ -16,7 +16,8 @@ import {
   Car,
   Settings as SettingsIcon,
   Timer,
-  Activity
+  Activity,
+  BatteryCharging
 } from 'lucide-react';
 import { getDriverById } from '../data/drivers';
 import { getTeamById } from '../data/teams';
@@ -318,7 +319,7 @@ export default function Dashboard({
         </div>
 
         {/* Highlighted Core Engineering Suite */}
-        <div className="apx-grid apx-grid--3">
+        <div className="apx-grid apx-grid--auto">
           <Card padding="sm" hover className="apx-module-card apx-module-card--red">
             <div className="apx-between">
               <div className="apx-row" style={{ gap: '8px' }}>
@@ -369,6 +370,24 @@ export default function Dashboard({
             </p>
             <Button variant="cyan" size="sm" onClick={() => navigateTo('aerolab')} style={{ alignSelf: 'flex-start' }}>
               <span>Open Aero Lab</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
+
+          <Card padding="sm" hover className="apx-module-card apx-module-card--purple">
+            <div className="apx-between">
+              <div className="apx-row" style={{ gap: '8px' }}>
+                <span className="apx-module-icon apx-module-icon--purple"><BatteryCharging size={17} /></span>
+                <span className="apx-kicker" style={{ color: '#c4b5fd' }}>Hybrid Systems</span>
+              </div>
+              <Badge variant="cyan">2022 vs 2026</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">Power Unit Lab</div>
+            <p className="apx-muted apx-module-card__desc">
+              Compare 2022–2025 vs. 2026 architectures and simulate MGU-K energy recovery.
+            </p>
+            <Button variant="cyan" size="sm" onClick={() => navigateTo('powerunitlab')} style={{ alignSelf: 'flex-start' }}>
+              <span>Open Power Unit Lab</span>
               <ArrowRight size={13} />
             </Button>
           </Card>
