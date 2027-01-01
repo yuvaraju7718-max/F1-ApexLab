@@ -3250,14 +3250,250 @@ a {
 }
 
 /* ==========================================================================
+   RACE WEEKEND & RACE CONTROL LAB
+   ========================================================================== */
+
+.apx-wknd-timeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.apx-wknd-session-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.56);
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), transform var(--ease-fast);
+}
+
+.apx-wknd-session-card:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+.apx-wknd-session-card.is-selected {
+  border-color: var(--accent-cyan);
+  background: linear-gradient(155deg, rgba(0, 210, 190, 0.14), rgba(14, 20, 34, 0.88));
+  box-shadow: 0 0 0 1px rgba(0, 210, 190, 0.22);
+}
+
+.apx-wknd-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.apx-wknd-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.apx-wknd-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.78rem;
+}
+
+.apx-wknd-table th {
+  padding: 9px 10px;
+  background: rgba(7, 9, 15, 0.85);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-telemetry);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.apx-wknd-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  vertical-align: middle;
+}
+
+.apx-wknd-table tr:last-child td {
+  border-bottom: none;
+}
+
+.apx-wknd-table tr.is-eliminated {
+  background: rgba(225, 6, 0, 0.06);
+  opacity: 0.84;
+}
+
+.apx-wknd-grid-top10 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apx-wknd-grid-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(14, 20, 34, 0.56);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-cyan);
+}
+
+.apx-flag-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apx-flag-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.56);
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast), transform var(--ease-fast);
+}
+
+.apx-flag-card:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+.apx-flag-card.is-selected {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 210, 190, 0.12);
+}
+
+.apx-flag-board {
+  width: 44px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.apx-flag-board--lg {
+  width: 64px;
+  height: 40px;
+}
+
+.apx-flag-board--double {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  background: #07090f;
+}
+
+.apx-flag-board--double span {
+  border-radius: 2px;
+}
+
+.apx-flag-board--bw {
+  background: linear-gradient(135deg, #ffffff 50%, #111827 50%);
+}
+
+.apx-flag-board--checkered {
+  background-color: #111827;
+  background-image:
+    linear-gradient(45deg, #fff 25%, transparent 25%),
+    linear-gradient(-45deg, #fff 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #fff 75%),
+    linear-gradient(-45deg, transparent 75%, #fff 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+}
+
+.apx-flag-board--digital {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #07090f;
+  border-width: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.apx-incident-btn {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.56);
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast);
+}
+
+.apx-incident-btn:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.apx-incident-btn.is-selected {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 210, 190, 0.12);
+}
+
+.apx-incident-opt {
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(14, 20, 34, 0.62);
+  color: var(--text-primary);
+  font-size: 0.79rem;
+  cursor: pointer;
+  transition: border-color var(--ease-fast), background var(--ease-fast);
+}
+
+.apx-incident-opt:hover {
+  border-color: rgba(0, 210, 190, 0.45);
+}
+
+.apx-incident-opt.is-correct {
+  border-color: #34d399;
+  background: rgba(52, 211, 153, 0.15);
+  color: #fff;
+}
+
+.apx-incident-opt.is-wrong {
+  border-color: var(--accent-red);
+  background: rgba(225, 6, 0, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apx-wknd-session-card,
+  .apx-flag-card {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
 
 @media (max-width: 1120px) {
   .apx-strat-grid,
   .apx-telem-main-grid,
-  .apx-pu-arch-grid {
+  .apx-pu-arch-grid,
+  .apx-wknd-split {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .apx-wknd-timeline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .apx-telem-kpis {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3417,10 +3653,13 @@ a {
   }
   .apx-telem-kpis,
   .apx-pu-mode-row,
-  .apx-pu-kpi-grid {
+  .apx-pu-kpi-grid,
+  .apx-flag-grid,
+  .apx-wknd-timeline {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .apx-pu-seg-list {
+  .apx-pu-seg-list,
+  .apx-wknd-grid-top10 {
     grid-template-columns: minmax(0, 1fr);
   }
   .apx-telem-compare-row {

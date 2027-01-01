@@ -92,6 +92,13 @@ const RACING_ITEMS = [
     icon: Timer
   },
   {
+    id: 'raceweekend',
+    type: 'page',
+    label: 'Race Weekend Lab',
+    desc: 'FP1-3, Q1-Q3 qualifying, flags & stewarding',
+    icon: Flag
+  },
+  {
     id: 'drivers',
     type: 'page',
     label: '2026 Drivers',
@@ -184,7 +191,10 @@ export default function Navbar({ activePage, setActivePage, onOpenCarStudioMode 
     activePage === 'telemetrylab' ||
     activePage === 'powerunitlab';
   const isRacingActive =
-    activePage === 'trackmind' || activePage === 'drivers' || activePage === 'strategylab';
+    activePage === 'trackmind' ||
+    activePage === 'drivers' ||
+    activePage === 'strategylab' ||
+    activePage === 'raceweekend';
 
   return (
     <header className="apx-navbar" ref={navRef}>

@@ -8,6 +8,7 @@ import AeroLab from './pages/AeroLab';
 import StrategyLab from './pages/StrategyLab';
 import TelemetryLab from './pages/TelemetryLab';
 import PowerUnitLab from './pages/PowerUnitLab';
+import RaceWeekendLab from './pages/RaceWeekendLab';
 import Drivers from './pages/Drivers';
 import TrackMind from './pages/TrackMind';
 import Challenges from './pages/Challenges';
@@ -164,6 +165,15 @@ export default function App() {
               />
             )}
 
+            {activePage === 'raceweekend' && (
+              <RaceWeekendLab
+                onOpenStrategyLab={() => setActivePage('strategylab')}
+                onOpenTrackMind={() => setActivePage('trackmind')}
+                onOpenTelemetryLab={() => setActivePage('telemetrylab')}
+                onOpenGridPredict={() => setActivePage('challenges')}
+              />
+            )}
+
             {activePage === 'drivers' && (
               <Drivers
                 onSelectDriverForCarStudio={handleDesignCarForDriver}
@@ -211,6 +221,7 @@ export default function App() {
                 <button type="button" onClick={() => setActivePage('powerunitlab')}>Power Unit Lab</button>
                 <button type="button" onClick={() => setActivePage('telemetrylab')}>Telemetry Lab</button>
                 <button type="button" onClick={() => setActivePage('strategylab')}>Strategy Lab</button>
+                <button type="button" onClick={() => setActivePage('raceweekend')}>Race Weekend</button>
                 <button type="button" onClick={() => setActivePage('drivers')}>Drivers</button>
                 <button type="button" onClick={() => setActivePage('trackmind')}>Circuits</button>
                 <button type="button" onClick={() => setActivePage('challenges')}>Predictions</button>

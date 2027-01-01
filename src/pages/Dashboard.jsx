@@ -17,7 +17,8 @@ import {
   Settings as SettingsIcon,
   Timer,
   Activity,
-  BatteryCharging
+  BatteryCharging,
+  Flag
 } from 'lucide-react';
 import { getDriverById } from '../data/drivers';
 import { getTeamById } from '../data/teams';
@@ -492,6 +493,21 @@ export default function Dashboard({
             </p>
             <Button variant="cyan" size="sm" onClick={() => navigateTo('strategylab')} style={{ alignSelf: 'flex-start' }}>
               <span>Open Strategy Lab</span>
+              <ArrowRight size={13} />
+            </Button>
+          </Card>
+
+          <Card padding="sm" hover className="apx-module-card apx-module-card--amber">
+            <div className="apx-between">
+              <span className="apx-module-icon apx-module-icon--amber"><Flag size={17} /></span>
+              <Badge variant="amber">Simulated</Badge>
+            </div>
+            <div className="font-racing apx-module-card__title">Race Weekend Lab</div>
+            <p className="apx-muted apx-module-card__desc">
+              Explore FP1–Race schedule, Q1–Q3 knockouts, FIA flags &amp; race incidents.
+            </p>
+            <Button variant="ghost" size="sm" onClick={() => navigateTo('raceweekend')} style={{ alignSelf: 'flex-start' }}>
+              <span>Open Race Weekend</span>
               <ArrowRight size={13} />
             </Button>
           </Card>
